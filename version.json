@@ -1,8 +1,8 @@
 {
-  "version": "1.50.3",
-  "date": "2026-11-28",
+  "version": "1.50.4",
+  "date": "2026-11-29",
   "notes": [
-    "What is new: 6 items on BigQuery cost limits, Snowflake row policies, Databricks storage metrics, AWS protection for LLM and MCP endpoints, OpenSearch vectors and Anthropic's customer-owned safety storage.",
-    "AI 7, Agent engineering, now has 36 narrated reels, four levels for each of its eight sections."
+    "What is new: 6 items on MCP turning two (Events and Skills in beta), shared agent skills, a model per subagent, AI masking, permission-aware search and lineage impact analysis.",
+    "AI 3's What is new in agents section matches this week's items."
   ]
 }
