@@ -1,8 +1,7 @@
 {
-  "version": "1.50.4",
-  "date": "2026-11-29",
+  "version": "1.50.5",
+  "date": "2026-12-01",
   "notes": [
-    "What is new: 6 items on MCP turning two (Events and Skills in beta), shared agent skills, a model per subagent, AI masking, permission-aware search and lineage impact analysis.",
-    "AI 3's What is new in agents section matches this week's items."
+    "What is new: 6 items from AWS (S3 Tables row writes into Iceberg, Glue catalog lineage and links to Snowflake and Databricks, Glue 6.1, very large vector search, session-aware guardrails)."
   ]
 }
