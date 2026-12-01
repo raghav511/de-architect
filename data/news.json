@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Amazon S3 Tables: PutRows writes rows straight into Iceberg tables",
-   "summary": "On 29 November 2026 AWS added direct streaming ingestion to S3 Tables. One PutRows call sends rows as JSON or Avro; S3 Tables checks each row against the table schema, writes Parquet, merges the rows of many producers and compacts the files. Rows can be queried about a minute later. AWS says it can cost up to 80% less than running your own streaming ingestion.",
-   "why": "The usual answer to streaming into a lakehouse is Kafka, a Spark or Flink micro-batch job and a compaction job for the small files. For append-only events that only need minute freshness, that whole path may now be one API call. It does not replace Kafka when you need replay, ordering per key or several consumers, and about a minute is not sub-second.",
-   "try": "In module 2's in-app Iceberg lab, append 200 one-row commits to a table, count the data files and snapshots, then compact. That small-file cost is what PutRows takes over; write down which of your pipelines would still need Kafka in front and why.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/",
-   "source": "AWS What's New",
-   "mid": "s02",
-   "sec": "2.6"
-  },
-  {
-   "title": "AWS Glue Data Catalog: column-level lineage built in and on by default",
-   "summary": "On 29 November 2026 AWS made lineage part of the Glue Data Catalog. Jobs on SageMaker AI and supported versions of EMR and Glue record what they read and wrote, down to the column, as OpenLineage events. The catalog joins them into one dependency graph, shown in the console, served by API and, if you turn it on, as read-only system tables you query with SQL.",
-   "why": "Impact analysis before a schema change used to need a separate lineage tool and an agent in every job. Lineage that the engine emits is more complete than lineage parsed from SQL, but it only covers jobs that run on the supported engines: a script on a laptop or a dashboard extract still leaves a gap you must close another way.",
-   "try": "In Org 3's in-app lab, take the lineage graph you built, drop one column at the source and list every table and dashboard that breaks. Then name two jobs on your platform that an engine-emitted lineage graph would not see.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-lineage/",
-   "source": "AWS What's New",
-   "mid": "o03",
-   "sec": "O3.5"
-  },
-  {
-   "title": "AWS Glue Data Catalog connects to Snowflake Horizon and Databricks Unity Catalog",
-   "summary": "On 29 November 2026 AWS let you add a Snowflake Horizon Catalog or a Databricks Unity Catalog as a catalog inside the Glue Data Catalog. With read credentials it brings in tables, models, semantic views, descriptions, tags, owners and lineage, refreshes them on a schedule you choose, and makes the datasets queryable from AWS analytics engines.",
-   "why": "Each of the three large catalogs can now read the others, so the question in a design round is no longer whether engines can share a table but which catalog owns the write path and the access policy. A catalog that only mirrors another on a schedule can be stale, and permissions set at the source do not travel on their own.",
-   "try": "Reread 8.5 One table, two engines, then draw one orders table read by Athena, Snowflake and Databricks. Mark the single catalog that accepts commits, the two that mirror it, and what a reader sees in the minutes between a change and the next refresh.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-third-party-catalog-integrations/",
-   "source": "AWS What's New",
-   "mid": "s08",
-   "sec": "8.5"
-  },
-  {
-   "title": "AWS Glue 6.1: Spark 4.1.3, Graviton workers by default, incremental Iceberg materialized views",
-   "summary": "On 29 November 2026 AWS made Glue 6.1 generally available. It runs Apache Spark 4.1.3 and Python 3.14, uses Graviton workers and tuned auto-scaling by default (AWS reports up to 35% faster and up to 40% cheaper than Glue 6.0 on x86), sends lineage for every table write, and refreshes Iceberg materialized views incrementally across filters, inner joins and SUM or COUNT aggregations.",
-   "why": "A version bump that changes the processor and the Spark major line is a cost lever and a risk at once: Spark 4 has ANSI mode on by default, so a job that quietly returned NULL on a bad cast now fails. Incremental materialized views also move work from hand-written MERGE jobs into SQL the engine maintains.",
-   "try": "In module 7's in-app lab, reprice your batch job at 40% less per worker-hour and see what that does to the monthly bill. Then read 3.10's What changed in Spark 4 and list which of your jobs would fail under ANSI mode.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-61-lower-costs-lineage-iceberg/",
+   "title": "Amazon Athena powered by DuckDB (preview)",
+   "summary": "On 1 December 2026 AWS put a new Athena engine built on DuckDB into preview. AWS says queries run up to 2x faster and cost up to 50% less on large datasets than Athena engine version 3, and that one query is spread over many nodes. It adds Iceberg v3 tables, results streamed over Apache Arrow with an ADBC driver, and an open-source DuckDB extension so SQL written on a laptop runs on Athena. You opt in per workgroup; the preview is in five Regions.",
+   "why": "Athena has been the Trino-based, pay-per-byte-scanned answer for ad hoc SQL on S3. A second engine with a different SQL dialect changes what you say in a design round: the same query may behave differently per workgroup, and \"up to\" numbers from a preview are a claim to test, not a sizing input. The cost levers you already know (partitions, columnar files, fewer columns) still decide the bill.",
+   "try": "In module 7's in-app lab, run the same query on the Athena stand-in over JSON files, then over column files with a dt= filter, and note the bytes scanned and cost. Then write two lines: which of those savings come from the file layout and which could only come from a faster engine.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/",
    "source": "AWS What's New",
    "mid": "s07",
    "sec": "7.4"
   },
   {
-   "title": "Amazon OpenSearch Service: trillion-scale vector search in one domain",
-   "summary": "On 29 November 2026 AWS announced cost-optimized vector storage for OpenSearch 3.9 and later: half-precision floats, 1-bit codes with rescoring, search that loads only the parts of the index it uses, warm nodes that stay searchable and writable, and GPU index builds. AWS reports p90 under 25 ms on hot data, recall above 90% and more than 40 times lower cost per vector than default settings.",
-   "why": "These are the same levers a vector store sizing answer uses: fewer bytes per vector, a coarse first pass with an exact rescore, and tiers by how often data is searched. Recall above 90% still means up to one relevant chunk in ten is missed, so the setting to defend in an interview is the recall you need, not the size you can reach.",
-   "try": "In Lab A5.2, search with full vectors, then with each vector cut to its signs (1 bit per dimension) followed by a rescore of the top 50 with the full vectors. Compare recall at 10 and bytes per vector for the two.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/opensearch-trillion-scale-vectors/",
+   "title": "Amazon Redshift Serverless: run SQL in about 2 seconds with no setup",
+   "summary": "On 1 December 2026 AWS added an express configuration to Redshift Serverless: a service-managed regional endpoint that starts running SQL in about 2 seconds with no compute or network setup. It queries what is registered in the Glue Data Catalog (Redshift managed storage, S3 Tables, and Iceberg, Parquet, CSV and JSON on S3), uses the same engine and SQL as Redshift Serverless, and bills only while queries run. The same day AWS released an open-source Redshift extension for DuckDB that joins Redshift results with local Parquet and CSV files.",
+   "why": "The old reasons to pick Athena over Redshift for occasional queries were no cluster to set up and nothing to pay when idle. Both gaps are now smaller, so the choice in 7.4 rests more on workload shape: steady dashboards and many joins favour a warehouse, rare scans of raw files favour pay-per-scan. \"No network setup\" also means you should ask who may reach that endpoint and with which IAM permissions.",
+   "try": "Take the compute table in 7.4 and add one row for this endpoint: who pays when idle, what starts it, what it can read. Then, in module 7's lab, write the IAM statement that lets an analyst query one catalog database and nothing else, and check it with iam_allows.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/",
    "source": "AWS What's New",
-   "mid": "a05",
-   "sec": "A5.3"
+   "mid": "s07",
+   "sec": "7.4"
   },
   {
-   "title": "Amazon Bedrock Guardrails: stateful guardrails that read the session (gated preview)",
-   "summary": "On 29 November 2026 AWS opened a gated preview of stateful guardrails. A check now sees the system prompt and the relevant earlier turns, not only the current message. Two checks ship: a prompt attack check that catches attacks spread over turns or hidden in tool results, and a security threat check on prompts and tool calls that flags malicious domains, credential exposure and privilege escalation before a tool runs.",
-   "why": "A guard that scores one message at a time misses an attack split across turns and blocks harmless instructions that look like one. Checking the tool call just before it runs is the action layer from A6.11. It is a preview for allowlisted customers in two US regions, so design for it, do not depend on it yet.",
-   "try": "In a06's in-app lab, extend the red-team run with one attack split across three turns and one hidden in a tool result. Count how many your single-message guard lets through; that is the gap a session-aware check is meant to close.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/",
+   "title": "AWS Context is generally available: a context graph agents query over MCP",
+   "summary": "On 1 December 2026 AWS made AWS Context generally available in N. Virginia, Oregon and Ireland. It connects to the Glue Data Catalog, S3, Redshift, Aurora, RDS, DynamoDB and document stores such as SharePoint and Confluence, and builds a graph of business terms, calculations and rules. Agents read it through MCP tools; answers carry source lineage and follow each user's permissions. Curation with human review and evaluation tests are included; ontologies and Databricks and Snowflake connections are in preview. Creating and storing graphs for eligible AWS data services has no extra charge.",
+   "why": "An agent that writes SQL fails less on syntax than on meaning: which table is the source of truth, how \"active user\" is defined. Vendors are now shipping that meaning as a governed product behind MCP, with review and tests. As the architect you decide who owns each definition, how a change is approved, and how you prove the agent used the approved one.",
+   "try": "In module 7's MCP lab, add one tool that returns the approved definition of a metric with its owner and source table, and make the query tool refuse a metric that has no approved definition. Ask the same question with and without the tool and compare the SQL.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/",
+   "source": "AWS What's New",
+   "mid": "a03",
+   "sec": "A3.4"
+  },
+  {
+   "title": "Amazon Bedrock Gateway and smart routing (gated preview)",
+   "summary": "On 1 December 2026 AWS opened a gated preview, for selected customers, of Bedrock Gateway: a managed gateway that controls who may call which model, on Bedrock and supported outside providers, with daily, weekly or monthly dollar limits, fallback models and a record of every request (caller, model, cost) in your S3 bucket. Smart routing sends hard tasks to the largest model and easier ones to cheaper models. AWS cites early results of 40 to 50% lower inference cost at comparable quality, and a router can run in shadow mode on live traffic first.",
+   "why": "This is the LLM gateway of A6.6 as a managed service: identity, budgets, fallbacks, routing and an audit log in one place. The interview point is the trade-off, not the product: a router saves money only if the easy share of traffic is large and the quality check is yours, and \"early results\" from a vendor are not your numbers. Shadow mode is the right way to find out.",
+   "try": "In module A6's exercises, run the cascade on the stub models with 20%, 50% and 80% easy prompts and write down the cost per request each time. Find the share of easy prompts below which the cascade costs more than always calling the large model.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/",
    "source": "AWS What's New",
    "mid": "a06",
-   "sec": "A6.11"
+   "sec": "A6.6"
+  },
+  {
+   "title": "AWS Billing: AI cost dashboard and budgets by account, model and user",
+   "summary": "On 1 December 2026 AWS added AI cost governance to Billing and Cost Management at no extra cost. A dashboard shows spend on Bedrock, AWS Quick and Kiro by account, Region, service, model and IAM principal within minutes of use. Budgets can be daily, weekly or monthly for the organization or linked accounts, with alerts; budgets per user and group are in preview. At launch, blocking new spend works only for Bedrock at the account level.",
+   "why": "Showback for AI has mostly been home-made: tags, gateway logs and a nightly job. Per-principal spend within minutes makes a unit cost per team or per feature much easier to defend. Note the limit: an alert is not a stop, and the only hard stop is a whole account, so per-team hard limits still belong in your gateway.",
+   "try": "In module O4's lab, take the showback exercise and add a model column to the usage rows; report cost per team and per model, and the unit cost per answered question. Decide which number you would alert on and which you would block on.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/",
+   "source": "AWS What's New",
+   "mid": "o04",
+   "sec": "O4.5"
+  },
+  {
+   "title": "Databricks: table metrics history system table is generally available",
+   "summary": "On 25 November 2026 Databricks made system.storage.table_metrics_history generally available. It records the daily storage size of Unity Catalog managed tables, so you can attribute storage cost to tables and find tables to clean up with a SQL query.",
+   "why": "Storage cost on a lakehouse hides in old versions, clones and tables nobody reads. A daily size history per table turns \"what grew last month and who owns it\" into one query, which is the evidence a cost review or a vacuum and retention decision needs.",
+   "try": "In module 8's in-app Delta lab, write 10 versions of a table, note the total file size, then optimize and vacuum and note it again. Write the query you would run on a daily size history to catch a table that doubled in a week.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november",
+   "source": "Databricks release notes",
+   "mid": "s08",
+   "sec": "8.3"
   }
  ]
 }

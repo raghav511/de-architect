@@ -1,7 +1,7 @@
 {
-  "version": "1.50.6",
-  "date": "2026-12-01",
+  "version": "1.50.7",
+  "date": "2026-12-02",
   "notes": [
-    "Reel review (15 Python 3 reels, P3.1, P3.3, P3.4, P3.6): itertools.batched from Python 3.12, a stray StopIteration inside a generator becomes a RuntimeError, file sizes of 128 MB to 1 GB; 11 checks evened out so the right answer is not the longest."
+    "What is new: Athena on DuckDB (preview), Redshift Serverless with no setup, AWS Context, Bedrock Gateway, AI cost budgets in AWS Billing, and Databricks table size history."
   ]
 }
