@@ -589,7 +589,7 @@
       }
      },
      {
-      "say": "Fixes: rebuild the generator or reopen the file for each pass, do everything in one pass, or load into a list if it fits in memory. Also, calling next by hand on an empty iterator raises StopIteration, so pass a default.",
+      "say": "Fixes: rebuild the generator or reopen the file for each pass, do everything in one pass, or load into a list if it fits in memory. One more: next by hand on an empty iterator raises StopIteration, and inside a generator that becomes a RuntimeError. Pass a default.",
       "show": {
        "t": "points",
        "title": "Safe patterns",
@@ -605,9 +605,9 @@
     "check": {
      "q": "A generator is looped once to count rows, then looped again to write them. The output file is empty. Why?",
      "opts": [
-      "The generator was exhausted by the first loop",
-      "Writing to files is lazy and was skipped",
-      "The count loop corrupted the data"
+      "The generator was used up by the first loop",
+      "File writes are lazy and were never flushed",
+      "The count loop changed the rows as it read them"
      ],
      "ans": 0,
      "why": "A generator is its own iterator and is consumed by the first pass. The second loop gets StopIteration immediately and writes nothing, without raising an error."
@@ -765,9 +765,9 @@
     "check": {
      "q": "Three steps each need the full output of an expensive API crawl that is too big for memory. What is the best design?",
      "opts": [
-      "Pass one generator to all three steps",
-      "Write the crawl to disk once, then let each step read it",
-      "Re-crawl the API for each step"
+      "Hand one shared generator to all three steps",
+      "Write the crawl to disk once, then read it",
+      "Run the whole crawl again for each of the steps"
      ],
      "ans": 1,
      "why": "One generator would be consumed by the first step. Re-crawling is slow and costly. Persisting once, for example as Parquet, keeps memory flat and lets each step read independently."
@@ -1446,10 +1446,10 @@
     "check": {
      "q": "A function receives an iterable, checks whether it is empty by reading one item, then loops over it. What goes wrong with a generator?",
      "opts": [
-      "Nothing, the check is free",
-      "The check consumes the first row",
-      "It raises a type error",
-      "It copies the data to disk"
+      "Nothing: the check reads no rows at all",
+      "The check uses up the first row",
+      "It raises a type error straight away",
+      "It copies the rows to disk first"
      ],
      "ans": 1,
      "why": "Reading one item advances the pointer for good, so that row is lost to the later loop."
@@ -1884,9 +1884,9 @@
     "check": {
      "q": "Why is sending 1,000 rows in one insert faster than 1,000 single inserts?",
      "opts": [
-      "Each row is smaller when grouped",
-      "You pay the fixed cost of the trip once, not 1,000 times",
-      "The database skips checking the data"
+      "Each row gets smaller when rows are grouped",
+      "The fixed cost of a trip is paid only once",
+      "The database skips its checks on grouped data"
      ],
      "ans": 1,
      "why": "Each call carries a fixed cost, such as network wait and setup. Batching shares that cost across many rows."
@@ -2152,13 +2152,14 @@
       }
      },
      {
-      "say": "And when a batch fails, you retry all of it. So the insert must be safe to repeat, for example an upsert by key, or you get duplicates.",
+      "say": "And when a batch fails, you retry all of it. So the insert must be safe to repeat, for example an upsert by key, or you get duplicates. From Python three point twelve, itertools batched does the chunking for you, and it yields the short last batch too.",
       "show": {
        "t": "points",
        "title": "Retry the whole batch",
        "items": [
         "A failure repeats every row in the batch",
-        "Use upserts or unique keys so repeats are harmless"
+        "Use upserts or unique keys so repeats are harmless",
+        "Python 3.12+: itertools.batched keeps the short last batch"
        ]
       }
      }
@@ -2166,9 +2167,9 @@
     "check": {
      "q": "A chunker yields only inside the loop when len(buf) equals size. What goes wrong with 10,040 rows and size 1,000?",
      "opts": [
-      "It crashes at row 10,000",
+      "It crashes as soon as it reaches row 10,000",
       "The last 40 rows are silently dropped",
-      "The first batch is too large"
+      "The first batch comes out larger than 1,000"
      ],
      "ans": 1,
      "why": "The final partial buffer is never full, so it is never yielded unless you add a check after the loop."
@@ -2211,7 +2212,7 @@
       }
      },
      {
-      "say": "For files, aim near one hundred twenty-eight megabytes. Ten thousand tiny Parquet files make every query slow, because opening each file costs more than reading it.",
+      "say": "For files, aim for a few hundred megabytes each. One hundred twenty-eight megabytes to one gigabyte is the usual range. Ten thousand tiny Parquet files make every query slow, because opening each file costs more than reading it.",
       "show": {
        "t": "scene",
        "title": "Avoid *tiny files*",
@@ -2226,7 +2227,7 @@
         },
         {
          "id": "big",
-         "label": "128 MB files",
+         "label": "128 MB to 1 GB",
          "sub": "fast scans",
          "x": 75,
          "y": 35,
@@ -2485,10 +2486,10 @@
     "check": {
      "q": "In the dish line, when does the first helper fetch a plate?",
      "opts": [
-      "Immediately, to fill the counter",
+      "Straight away, so that the counter fills up",
       "Only when the last helper asks for one",
-      "After all dishes are counted",
-      "When the counter is full"
+      "After all of the dishes have been counted",
+      "As soon as the counter has become full"
      ],
      "ans": 1,
      "why": "Work is pulled from the end of the line. Nothing is fetched until the last stage asks, which keeps the counter nearly empty."
@@ -2720,10 +2721,10 @@
     "check": {
      "q": "Which line makes the pipeline actually start reading the file?",
      "opts": [
-      "Calling read_lines on the file",
-      "Wrapping stages inside each other",
-      "The for loop over chunked that asks for a batch",
-      "Defining the parse function"
+      "Calling read_lines on the opened trips file",
+      "Wrapping the stages inside one another",
+      "The for loop that asks chunked for a batch",
+      "Defining the parse function near the top"
      ],
      "ans": 2,
      "why": "Generators are lazy. Wiring them runs nothing. The for loop asking for the next batch pulls rows through every stage."
@@ -2891,10 +2892,10 @@
     "check": {
      "q": "What does yield from do in a pipeline?",
      "opts": [
-      "Runs several generators in parallel",
-      "Hands out every item another generator produces, as one stream",
-      "Loads that generator's output into a list",
-      "Restarts the generator when it ends"
+      "Runs several generators at once, in parallel",
+      "Passes on each item another generator makes",
+      "Loads the other generator's output into a list",
+      "Restarts the other generator each time it ends"
      ],
      "ans": 1,
      "why": "It forwards each item from another generator one at a time, so many files look like one stream without building a list."
@@ -3091,10 +3092,10 @@
     "check": {
      "q": "A parse stage raises on line 7 million and you did not catch it. What happens?",
      "opts": [
-      "Parse skips that row and continues",
-      "The exception propagates and the generator cannot resume",
-      "The pipeline restarts from the first line",
-      "Only that batch is dropped"
+      "Parse skips the bad row and then carries on",
+      "The error ends the generator, which cannot resume",
+      "The whole pipeline starts again from the first line",
+      "Only the one batch holding that row gets dropped"
      ],
      "ans": 1,
      "why": "An uncaught exception ends the generator permanently. Handle bad rows inside the stage and route them to a reject file."
@@ -3218,10 +3219,10 @@
     "check": {
      "q": "Which job is the worst fit for a plain generator pipeline?",
      "opts": [
-      "Filtering a huge CSV and loading it in batches",
-      "Sorting five billion rows and joining them to another large table",
-      "Streaming Kafka messages into a database",
-      "Combining daily files into one stream"
+      "Filtering a huge CSV file and loading it in batches",
+      "Sorting five billion rows, then joining them",
+      "Streaming Kafka messages into a database table",
+      "Combining many daily files into a single stream"
      ],
      "ans": 1,
      "why": "Sorts and joins need many rows at once and benefit from parallelism, so use DuckDB, Polars or Spark instead of a single-thread streaming pipeline."
