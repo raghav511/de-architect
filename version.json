@@ -1,7 +1,7 @@
 {
-  "version": "1.50.7",
+  "version": "1.50.8",
   "date": "2026-12-02",
   "notes": [
-    "What is new: Athena on DuckDB (preview), Redshift Serverless with no setup, AWS Context, Bedrock Gateway, AI cost budgets in AWS Billing, and Databricks table size history."
+    "Reel review (15 Python 3 and Python 4 reels): a dataclass catches a wrong field name only when you build it, frozen records can still hold a changing list, sort by the same key before groupby; 11 checks evened out so the right answer is not the longest."
   ]
 }

@@ -3476,9 +3476,9 @@
     "check": {
      "q": "A belt of parcels has colours red, red, blue, red. How many piles does groupby make?",
      "opts": [
-      "Two, one red and one blue",
-      "Three, because the last red is not next to the first reds",
-      "Four, one per parcel"
+      "Two piles, because groupby gathers each colour once",
+      "Three piles, because the last red has no red beside it",
+      "Four piles, because groupby treats every parcel alone"
      ],
      "ans": 1,
      "why": "Groupby only joins neighbours with the same key. Red, red is one pile, blue is another, and the final red starts a new pile, making three."
@@ -3811,12 +3811,12 @@
       }
      },
      {
-      "say": "The fix for true grouping is sorting first, which needs all data in memory or on disk, or a dict of counters. But the consecutive behaviour is useful for runs, like an online streak or a user session.",
+      "say": "The fix for true grouping is sorting first, by the same key you group on, which needs all the data in memory or on disk. Or use a dict of counters. But the consecutive behaviour is useful for runs, like an online streak or a user session.",
       "show": {
        "t": "points",
        "title": "Choose on purpose",
        "items": [
-        "True group by: sort first, or use a dict",
+        "True group by: sort by the same key, or use a dict",
         "Runs and streaks: groupby is perfect",
         "Sessions: consecutive events by one user"
        ]
@@ -3826,12 +3826,12 @@
     "check": {
      "q": "You saved groups from groupby into a list of the group objects, then looped over them afterwards. What do you most likely see?",
      "opts": [
-      "Every group is full and correct",
-      "The groups are empty or wrong, because the stream moved on",
-      "Python raises a sorting error"
+      "Every group is still full, since each keeps its own rows",
+      "The groups are empty or cut short, as the stream moved on",
+      "Python raises an error, since groups must be sorted"
      ],
      "ans": 1,
-     "why": "Each group shares the underlying iterator. Once the outer loop advances, earlier groups are exhausted. Materialise each group with list while you are still on it."
+     "why": "Each group shares the underlying iterator. Once the outer loop advances, earlier groups are spent. Turn each group into a list while you are still on it."
     },
     "work": [
      "Add a sort or a dict whenever you mean SQL group by.",
@@ -3852,7 +3852,7 @@
       }
      },
      {
-      "say": "Itertools is great for one pass over a stream on one machine. It uses almost no memory and it is simple to test. But it runs on one core, and python loops handle roughly a million rows a second at best.",
+      "say": "Itertools is great for one pass over a stream on one machine. It uses almost no memory and it is simple to test. The tools themselves run in fast C code, but your own per row Python code runs on one core, at roughly a million rows a second.",
       "show": {
        "t": "bars",
        "title": "Single core ceiling",
@@ -3960,9 +3960,9 @@
     "check": {
      "q": "You must count orders per customer across 50 GB of unsorted files. What is the best choice?",
      "opts": [
-      "Sort in Python, then use groupby",
-      "Use an engine like DuckDB or Spark that hashes and spills",
-      "Use accumulate over the files"
+      "Sort it all in Python memory, then group with groupby",
+      "Use an engine such as DuckDB that hashes and spills",
+      "Run accumulate across the files to total each customer"
      ],
      "ans": 1,
      "why": "True group by needs hashing or sorting at scale. An engine does it in parallel and spills to disk, while Python sorting is slow, single-core and memory hungry."
@@ -4131,9 +4131,9 @@
     "check": {
      "q": "What makes a generator able to handle a file bigger than memory?",
      "opts": [
-      "It compresses the file",
-      "It hands out one piece at a time and pauses between them",
-      "It reads the whole file faster"
+      "It compresses the file so that all of it fits in memory",
+      "It hands out one piece at a time and pauses in between",
+      "It reads the whole file faster than a normal loop would"
      ],
      "ans": 1,
      "why": "A generator keeps only the current item and its place, so memory stays tiny however long the data is."
@@ -4352,9 +4352,9 @@
     "check": {
      "q": "After g = read_lines('trips.log'), which is true?",
      "opts": [
-      "The file is open and line 1 is read",
+      "The file is open and line one has already been read",
       "Nothing has run yet; the body starts at the first next",
-      "The whole file is loaded into a list"
+      "The whole file has been loaded into a list in memory"
      ],
      "ans": 1,
      "why": "Calling a generator function only creates the generator object. The body runs on the first next."
@@ -4458,9 +4458,9 @@
     "check": {
      "q": "You loop over the same generator twice. What does the second loop do?",
      "opts": [
-      "Restarts from the first item",
-      "Raises a file error",
-      "Produces nothing, because it is already exhausted"
+      "It restarts from the first item and yields all again",
+      "It raises a file error, as the file is already closed",
+      "It yields nothing, as the generator is already spent"
      ],
      "ans": 2,
      "why": "A generator cannot rewind. Once finished, it yields nothing more. Call the function again for a fresh one."
@@ -4526,8 +4526,8 @@
     "check": {
      "q": "A job must sort 500 million rows and scan them three times. What fits best?",
      "opts": [
-      "One generator pipeline over the raw file",
-      "A list comprehension in memory",
+      "One generator pipeline making a single pass of the file",
+      "A list comprehension holding all the rows in memory",
       "An engine like DuckDB, or an intermediate file on disk"
      ],
      "ans": 2,

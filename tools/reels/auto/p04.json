@@ -250,9 +250,9 @@
     "check": {
      "q": "In the kitchen picture, which thing most needs to be a class?",
      "opts": [
-      "A recipe card that turns eggs into an omelette",
-      "A cashier whose till total changes and who must refuse bad requests",
-      "A shopping list read once at the shop"
+      "A recipe card that turns eggs into an omelette each time",
+      "A cashier with a changing till who refuses bad requests",
+      "A shopping list that is read once at the shop, then binned"
      ],
      "ans": 1,
      "why": "A class earns its place when it holds changing state and guards rules. The recipe is a function and the list is a dict or dataclass."
@@ -356,7 +356,7 @@
       }
      },
      {
-      "say": "A record that is only read, say a trip with an id, a fare and a pickup time, is a dict. Better, a dataclass, because a typo in a field name then fails loudly instead of silently returning nothing.",
+      "say": "A record that is only read, say a trip with an id, a fare and a pickup time, is a dict. Better, a dataclass: a misspelled field name fails when you build the record, instead of a get call silently returning nothing.",
       "show": {
        "t": "scene",
        "title": "Read-only record? *dict* or dataclass",
@@ -416,7 +416,7 @@
         {
          "at": 0.85,
          "chip": {
-          "text": "Typos fail loudly",
+          "text": "Wrong name fails at build",
           "tone": "plum",
           "icon": "check"
          }
@@ -562,7 +562,7 @@
       }
      },
      {
-      "say": "A dict accepts anything. A typo like fare underscore amt quietly creates a new key, and the real one stays empty. A dataclass catches the wrong name, but by default it still does not check values.",
+      "say": "A dict accepts anything. Writing to a misspelled key like fare underscore amt quietly creates a new key. A dataclass rejects a wrong name when you build it, but assigning to a misspelled attribute later still works silently, unless you set slots to true. And it does not check values.",
       "show": {
        "t": "scene",
        "title": "A *dict* trusts everything",
@@ -586,7 +586,7 @@
         {
          "id": "dc",
          "label": "dataclass",
-         "sub": "checks names only",
+         "sub": "names at build only",
          "x": 70,
          "y": 55,
          "tone": "plum"
@@ -642,7 +642,7 @@
         {
          "at": 0.9,
          "chip": {
-          "text": "Name caught, value not",
+          "text": "Name caught at build, value not",
           "tone": "amber",
           "icon": "alert"
          }
@@ -730,15 +730,15 @@
       }
      },
      {
-      "say": "Two traps. Mutable state shared between instances, like one list reused as a default by every object, leaks data across them. And records that anyone can change later break your rules, so freeze them with a frozen dataclass.",
+      "say": "Two traps. A mutable default shared between instances, like one list reused by every object, leaks data across them, so dataclasses refuse it and ask for a default factory. And freeze records nobody should change, but frozen is shallow: a list inside can still change.",
       "show": {
        "t": "points",
        "title": "Gotchas interviewers probe",
        "items": [
-        "Shared mutable default leaks data between objects",
+        "Shared mutable default leaks data: use a default factory",
         "Rules checked only at creation break if fields change later",
-        "Freeze records you only read",
-        "A class with no state is a function in disguise"
+        "Frozen is shallow: a list inside can still change",
+        "slots=True stops misspelled attributes"
        ]
       }
      }
@@ -746,16 +746,16 @@
     "check": {
      "q": "Why can a validated dataclass still end up holding a negative fare?",
      "opts": [
-      "Dataclasses cannot hold numbers",
-      "Validation ran only at creation and the field was changed afterward",
-      "Dicts are always safer"
+      "Dataclasses skip post init when a field is a number",
+      "Validation ran only at creation; the field changed later",
+      "Post init runs before the fields are assigned values"
      ],
      "ans": 1,
      "why": "Checking in post init protects only construction. If the field is mutable, later assignment bypasses it, so freeze it or validate in setters."
     },
     "work": [
      "Add a post init check for one invariant, such as fare at least zero.",
-     "Mark read-only records as frozen dataclasses.",
+     "Mark read-only records as frozen dataclasses, with slots where you can.",
      "Grep for list or dict default arguments."
     ]
    },
@@ -966,8 +966,8 @@
      "q": "You must support three output destinations and add more later. What fits best?",
      "opts": [
       "One big function with an if branch per destination",
-      "A dict of settings only",
-      "Small classes sharing one method name, one per destination"
+      "A dict of settings read by every caller in the code",
+      "Small classes sharing one method, one per destination"
      ],
      "ans": 2,
      "why": "Interchangeable behaviours behind a shared method let callers stay unchanged when a new destination is added."
@@ -1478,10 +1478,10 @@
     "check": {
      "q": "A Trip checks fare is not negative in init. What can still happen?",
      "opts": [
-      "Nothing, the check runs on every change",
-      "Someone sets t.fare to a negative number later and Python allows it",
-      "The Trip object is created half built",
-      "Python refuses to create any second trip"
+      "Nothing, because the check runs again on every change",
+      "Someone sets t.fare negative later and Python allows it",
+      "The Trip object is created half built and then returned",
+      "Python refuses to create a second trip with that fare"
      ],
      "ans": 1,
      "why": "Init validates only at creation. Plain attributes can be reassigned freely, so use a property setter or a frozen design to keep the rule."
