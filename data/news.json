@@ -1,66 +1,66 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-12-01",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "MCP turns two: Events and Skills over MCP in beta, Enterprise-Managed Authorization stable",
-   "summary": "On 24 November 2026 the Model Context Protocol maintainers marked two years of MCP. The post counts more than 2,500 contributors and about 5 billion SDK downloads, calls the 2026-07-28 specification the largest revision since launch (a stateless core, Tasks moved into an extension), and says Events reached beta this month, Skills over MCP is in beta and Enterprise-Managed Authorization is now a stable extension.",
-   "why": "MCP is now the default way an agent reaches a warehouse, a catalog or a ticket system, so its versions matter like a database driver's. Events let a server push a change (a table refreshed, a job failed) instead of the agent polling, and enterprise-managed authorization lets the identity provider, not each server, decide who may connect.",
-   "try": "In projects/ai-foundations, run labs/lab9_mcp_server.py with labs/lab9_client.py and write down which of its three tools an Event would replace with a push (for example a new partition landing), and what the client would do on receiving it.",
-   "url": "https://blog.modelcontextprotocol.io/posts/mcp-turns-two/",
-   "source": "Model Context Protocol blog",
-   "mid": "a03",
-   "sec": "A3.6"
+   "title": "Amazon S3 Tables: PutRows writes rows straight into Iceberg tables",
+   "summary": "On 29 November 2026 AWS added direct streaming ingestion to S3 Tables. One PutRows call sends rows as JSON or Avro; S3 Tables checks each row against the table schema, writes Parquet, merges the rows of many producers and compacts the files. Rows can be queried about a minute later. AWS says it can cost up to 80% less than running your own streaming ingestion.",
+   "why": "The usual answer to streaming into a lakehouse is Kafka, a Spark or Flink micro-batch job and a compaction job for the small files. For append-only events that only need minute freshness, that whole path may now be one API call. It does not replace Kafka when you need replay, ordering per key or several consumers, and about a minute is not sub-second.",
+   "try": "In module 2's in-app Iceberg lab, append 200 one-row commits to a table, count the data files and snapshots, then compact. That small-file cost is what PutRows takes over; write down which of your pipelines would still need Kafka in front and why.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/",
+   "source": "AWS What's New",
+   "mid": "s02",
+   "sec": "2.6"
   },
   {
-   "title": "Databricks: sharing Unity Catalog agent skills through OpenSharing and Marketplace (GA)",
-   "summary": "On 24 November 2026 Databricks made it generally available for providers to add Unity Catalog agent skills to OpenSharing shares and Databricks Marketplace listings, so another organization can use the same skill. Sharing and using them needs the Enhanced Unity AI Gateway preview, which is still in beta.",
-   "why": "A skill (instructions plus the tools it may call) becomes a governed, shareable asset like a table or a model, with an owner and access rules. That is how a platform team hands every agent the same certified way to, say, compute revenue, instead of each team writing its own prompt.",
-   "try": "In projects/ai-foundations, take one tool from harness/tools.py and write it up as a skill: the instructions, the tool list, who owns it and which eval in labs/lab5_evals.py must pass before another team may use it.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november#sharing-unity-catalog-agent-skills-with-opensharing-and-databricks-marketplace-is-now-generally-available",
-   "source": "Databricks release notes",
-   "mid": "a07",
-   "sec": "A7.7"
-  },
-  {
-   "title": "Snowflake: CoCo Desktop 2.1 lets you choose the model and effort for each subagent",
-   "summary": "Snowflake's agentic coding tool CoCo Desktop v2.1.0 (release note of 23 November 2026) adds Plan mode without a confirmation step, a model and effort choice per subagent, and a lighter agentic browser that sends smaller screenshots.",
-   "why": "Per-subagent model choice is the cascade idea applied inside one agent: a cheap model for search and file reading, a strong one for the plan. Smaller screenshots cut the input tokens that make browser agents expensive. Both are cost levers an architect is expected to name.",
-   "try": "In projects/ai-foundations, run labs/lab7_optimise.py twice: once with every step on the large model, once with only the planning step on it, and compare cost per solved task and success rate.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-11-23-coco-desktop-v2-1-0",
-   "source": "Snowflake release notes",
-   "mid": "a07",
-   "sec": "A7.4"
-  },
-  {
-   "title": "Databricks: ai_mask 2.0 masks data with a detection model and named classifiers (beta)",
-   "summary": "On 23 November 2026 Databricks added a version 2.0 signature to the ai_mask SQL function (beta). It takes a list of system-defined classifiers and masks matching data with a Databricks-built detection model. It is opt-in with options => map('version', '2.0'); version 1.0 stays the default.",
-   "why": "Masking free text before it reaches an LLM or a wide audience is now one SQL call, but a model that detects personal data can miss some. Pin the version, measure recall on your own labelled sample, and keep a rule-based mask behind it for the fields you must never leak.",
-   "try": "In projects/ai-foundations, write ten support-ticket lines with names, emails and card-like numbers, run them through a redaction step in harness/tools.py, and count what it missed; that miss rate is the number you would ask of ai_mask 2.0 before turning it on.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_mask-now-supports-a-version-20-signature-beta",
-   "source": "Databricks release notes",
-   "mid": "o03",
-   "sec": "O3.4"
-  },
-  {
-   "title": "Databricks: Genie Search indexes SharePoint files and shows each user only what they can open (beta)",
-   "summary": "On 23 November 2026 Databricks put SharePoint search in Genie Search into beta: it can index SharePoint Online files for Genie One, and users see only files they can already access in SharePoint.",
-   "why": "This is permission-aware retrieval as a product feature. The hard part of enterprise RAG is not the vectors but keeping the source system's access rules on every chunk and filtering inside the search, so an answer never quotes a file the asker could not open.",
-   "try": "In projects/ai-foundations, add an allowed-groups field to the documents an agent tool searches, filter on it inside the search (not after), and write one eval case in labs/lab5_evals.py where the right answer is in a document the user may not see.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november#search-sharepoint-content-with-genie-search-beta",
-   "source": "Databricks release notes",
-   "mid": "a05",
-   "sec": "A5.7"
-  },
-  {
-   "title": "Databricks: impact analysis in Unity Catalog lineage, summarised by Genie Code (beta)",
-   "summary": "On 23 November 2026 Databricks added impact analysis to Unity Catalog lineage (beta). It shows the downstream assets of a table or column with an impact level and owner, and Genie Code can summarise the impact and export a CSV of the owners to contact.",
-   "why": "Before a breaking change you need the list of who it hurts. Lineage gives the list; an assistant turning it into a short summary and an owner list is a sensible, low-risk use of AI because it reads metadata and proposes, while a person decides.",
-   "try": "In projects/ai-foundations, give the agent in labs/lab10_oncall.py a tool that returns a small made-up lineage graph, ask it who is affected if one column is dropped, and check its owner list against the graph by code.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november#impact-analysis-in-unity-catalog-lineage-beta",
-   "source": "Databricks release notes",
+   "title": "AWS Glue Data Catalog: column-level lineage built in and on by default",
+   "summary": "On 29 November 2026 AWS made lineage part of the Glue Data Catalog. Jobs on SageMaker AI and supported versions of EMR and Glue record what they read and wrote, down to the column, as OpenLineage events. The catalog joins them into one dependency graph, shown in the console, served by API and, if you turn it on, as read-only system tables you query with SQL.",
+   "why": "Impact analysis before a schema change used to need a separate lineage tool and an agent in every job. Lineage that the engine emits is more complete than lineage parsed from SQL, but it only covers jobs that run on the supported engines: a script on a laptop or a dashboard extract still leaves a gap you must close another way.",
+   "try": "In Org 3's in-app lab, take the lineage graph you built, drop one column at the source and list every table and dashboard that breaks. Then name two jobs on your platform that an engine-emitted lineage graph would not see.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-lineage/",
+   "source": "AWS What's New",
    "mid": "o03",
    "sec": "O3.5"
+  },
+  {
+   "title": "AWS Glue Data Catalog connects to Snowflake Horizon and Databricks Unity Catalog",
+   "summary": "On 29 November 2026 AWS let you add a Snowflake Horizon Catalog or a Databricks Unity Catalog as a catalog inside the Glue Data Catalog. With read credentials it brings in tables, models, semantic views, descriptions, tags, owners and lineage, refreshes them on a schedule you choose, and makes the datasets queryable from AWS analytics engines.",
+   "why": "Each of the three large catalogs can now read the others, so the question in a design round is no longer whether engines can share a table but which catalog owns the write path and the access policy. A catalog that only mirrors another on a schedule can be stale, and permissions set at the source do not travel on their own.",
+   "try": "Reread 8.5 One table, two engines, then draw one orders table read by Athena, Snowflake and Databricks. Mark the single catalog that accepts commits, the two that mirror it, and what a reader sees in the minutes between a change and the next refresh.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-data-catalog-third-party-catalog-integrations/",
+   "source": "AWS What's New",
+   "mid": "s08",
+   "sec": "8.5"
+  },
+  {
+   "title": "AWS Glue 6.1: Spark 4.1.3, Graviton workers by default, incremental Iceberg materialized views",
+   "summary": "On 29 November 2026 AWS made Glue 6.1 generally available. It runs Apache Spark 4.1.3 and Python 3.14, uses Graviton workers and tuned auto-scaling by default (AWS reports up to 35% faster and up to 40% cheaper than Glue 6.0 on x86), sends lineage for every table write, and refreshes Iceberg materialized views incrementally across filters, inner joins and SUM or COUNT aggregations.",
+   "why": "A version bump that changes the processor and the Spark major line is a cost lever and a risk at once: Spark 4 has ANSI mode on by default, so a job that quietly returned NULL on a bad cast now fails. Incremental materialized views also move work from hand-written MERGE jobs into SQL the engine maintains.",
+   "try": "In module 7's in-app lab, reprice your batch job at 40% less per worker-hour and see what that does to the monthly bill. Then read 3.10's What changed in Spark 4 and list which of your jobs would fail under ANSI mode.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/aws-glue-61-lower-costs-lineage-iceberg/",
+   "source": "AWS What's New",
+   "mid": "s07",
+   "sec": "7.4"
+  },
+  {
+   "title": "Amazon OpenSearch Service: trillion-scale vector search in one domain",
+   "summary": "On 29 November 2026 AWS announced cost-optimized vector storage for OpenSearch 3.9 and later: half-precision floats, 1-bit codes with rescoring, search that loads only the parts of the index it uses, warm nodes that stay searchable and writable, and GPU index builds. AWS reports p90 under 25 ms on hot data, recall above 90% and more than 40 times lower cost per vector than default settings.",
+   "why": "These are the same levers a vector store sizing answer uses: fewer bytes per vector, a coarse first pass with an exact rescore, and tiers by how often data is searched. Recall above 90% still means up to one relevant chunk in ten is missed, so the setting to defend in an interview is the recall you need, not the size you can reach.",
+   "try": "In Lab A5.2, search with full vectors, then with each vector cut to its signs (1 bit per dimension) followed by a rescore of the top 50 with the full vectors. Compare recall at 10 and bytes per vector for the two.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/opensearch-trillion-scale-vectors/",
+   "source": "AWS What's New",
+   "mid": "a05",
+   "sec": "A5.3"
+  },
+  {
+   "title": "Amazon Bedrock Guardrails: stateful guardrails that read the session (gated preview)",
+   "summary": "On 29 November 2026 AWS opened a gated preview of stateful guardrails. A check now sees the system prompt and the relevant earlier turns, not only the current message. Two checks ship: a prompt attack check that catches attacks spread over turns or hidden in tool results, and a security threat check on prompts and tool calls that flags malicious domains, credential exposure and privilege escalation before a tool runs.",
+   "why": "A guard that scores one message at a time misses an attack split across turns and blocks harmless instructions that look like one. Checking the tool call just before it runs is the action layer from A6.11. It is a preview for allowlisted customers in two US regions, so design for it, do not depend on it yet.",
+   "try": "In a06's in-app lab, extend the red-team run with one attack split across three turns and one hidden in a tool result. Count how many your single-message guard lets through; that is the gap a session-aware check is meant to close.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/",
+   "source": "AWS What's New",
+   "mid": "a06",
+   "sec": "A6.11"
   }
  ]
 }
