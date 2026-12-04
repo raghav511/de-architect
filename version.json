@@ -1,7 +1,7 @@
 {
-  "version": "1.50.9",
+  "version": "1.50.10",
   "date": "2026-12-05",
   "notes": [
-    "What is new: Aurora PostgreSQL copies into S3 Tables as Iceberg and gets database branching (both preview), Snowflake picks clustering keys for you, lets a failed quality check hold back downstream tables (preview) and adds role grants that expire, Databricks REPLACE USING flows are generally available."
+    "Reel review (15 Python 4 reels): a cached property never refreshes itself, so use it only when its inputs do not change; 10 checks evened out so the right answer is not the longest."
   ]
 }
