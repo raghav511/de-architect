@@ -1615,10 +1615,10 @@
     "check": {
      "q": "You must process 50 million trip rows. What is the best default?",
      "opts": [
-      "One hand-written Trip object per row",
+      "One hand-written Trip object per row, validated in its constructor",
       "Columnar data such as Arrow or Spark, validated by a schema",
-      "A list of dictionaries",
-      "One giant class with every method"
+      "A list holding one dictionary per row, checked in a loop",
+      "One giant class that holds every row and every method"
      ],
      "ans": 1,
      "why": "Per-object memory and loop overhead in Python grow painfully at tens of millions of rows. Columnar structures are compact and fast, and a schema validates at the boundary."
@@ -1825,9 +1825,9 @@
      "q": "In the library card analogy, what does laminating the card stand for?",
      "opts": [
       "A frozen dataclass that cannot be changed",
-      "Printing the card faster",
-      "Checking two cards match",
-      "Adding more boxes"
+      "A dataclass that prints itself much faster",
+      "The check that two cards hold the same data",
+      "Adding more boxes to the card after printing"
      ],
      "ans": 0,
      "why": "Lamination means nobody can edit the card, which matches frozen=True. That is why it is safe to share and to use as a key."
@@ -1960,9 +1960,9 @@
      "q": "Why does frozen=True let a dataclass be used as a dict key?",
      "opts": [
       "It makes the object hashable because it can't change",
-      "It converts the object to a string",
-      "It sorts the fields",
-      "It copies the object on each lookup"
+      "It converts the object to a string before each lookup",
+      "It sorts the fields so keys compare in a fixed order",
+      "It copies the object each time the dict looks it up"
      ],
      "ans": 0,
      "why": "A dict key needs a stable hash. Frozen fields can't change, so the hash stays valid and Python generates one."
@@ -2083,7 +2083,7 @@
      "opts": [
       "rows: list = []",
       "rows: list = field(default_factory=list)",
-      "rows: list = None, then never set it",
+      "rows: list = None, then never set it at all",
       "rows: list = list"
      ],
      "ans": 1,
@@ -2205,10 +2205,10 @@
     "check": {
      "q": "You process 50 million rows a second in a hot loop. What is the best fit?",
      "opts": [
-      "One Pydantic model per row",
-      "One frozen dataclass per row",
+      "One Pydantic model per row, validated as it is built",
+      "One frozen dataclass per row, shared across threads",
       "A columnar format such as Arrow, not one object per row",
-      "A dict per row with validation on every access"
+      "A plain dict per row with validation on every single access"
      ],
      "ans": 2,
      "why": "At that scale, per-row Python objects cost too much memory and time. Columnar data processes whole batches with far less overhead."
@@ -2397,9 +2397,9 @@
     "check": {
      "q": "What is a special method, in the socket analogy?",
      "opts": [
-      "The plug shape that lets your object fit a built-in socket like len",
-      "A faster version of a normal method",
-      "A method that only Python itself can define"
+      "The plug shape that fits a built-in socket like len",
+      "A faster version of a normal method that skips lookups",
+      "A method that only Python itself is allowed to define"
      ],
      "ans": 0,
      "why": "Special methods are the agreed shapes Python looks for, so your object works with built-in syntax."
@@ -2672,7 +2672,7 @@
     "check": {
      "q": "Your __add__ receives an unsupported type. What is best?",
      "opts": [
-      "Raise ValueError",
+      "Raise ValueError straight away",
       "Return NotImplemented",
       "Return None"
      ],
@@ -2814,8 +2814,8 @@
     "check": {
      "q": "Which use of a special method is the riskiest design?",
      "opts": [
-      "__len__ on a fixed-size buffer",
-      "__add__ on a Money value type",
+      "__len__ on a buffer whose size is fixed at creation",
+      "__add__ on a Money value type with one currency",
       "__len__ that issues a database query each call"
      ],
      "ans": 2,
@@ -3183,7 +3183,7 @@
     "check": {
      "q": "A trip has fare 100 and 8 km. The fare is then changed to 120. What does fare_per_km return on the next read?",
      "opts": [
-      "12.5, the value cached at creation",
+      "12.5, the value cached when it was created",
       "15.0, recomputed from the current fare",
       "An AttributeError"
      ],
@@ -3389,9 +3389,9 @@
     "check": {
      "q": "A setter for fare contains the line self.fare = value after a check. What happens?",
      "opts": [
-      "It infinitely recurses, because it calls the same setter",
-      "It stores the value normally",
-      "The property becomes read only"
+      "It recurses forever, calling the same setter",
+      "It stores the value normally, after the one check",
+      "The property quietly becomes read only"
      ],
      "ans": 0,
      "why": "Assigning to self.fare inside the fare setter triggers the setter again, forever. Store to a separate name such as _fare."
@@ -3436,7 +3436,7 @@
       }
      },
      {
-      "say": "Know the limits. Anything slow, like a query or an API call, belongs in an explicit method, where the name warns of the cost. For a costly value read many times, cache it once with cached property.",
+      "say": "Know the limits. Anything slow, like a query or an API call, belongs in an explicit method, where the name warns of the cost. For a costly value read many times, cache it once with cached property, but only when its inputs never change. The cache does not refresh itself, so a changed fare would leave a stale answer.",
       "show": {
        "t": "scene",
        "title": "Cheap is the *contract*",
@@ -3460,7 +3460,7 @@
         {
          "id": "cache",
          "label": "cached_property",
-         "sub": "compute once",
+         "sub": "once, never refreshed",
          "x": 50,
          "y": 70,
          "tone": "blue"
