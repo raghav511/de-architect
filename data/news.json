@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-05",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Amazon Athena powered by DuckDB (preview)",
-   "summary": "On 1 December 2026 AWS put a new Athena engine built on DuckDB into preview. AWS says queries run up to 2x faster and cost up to 50% less on large datasets than Athena engine version 3, and that one query is spread over many nodes. It adds Iceberg v3 tables, results streamed over Apache Arrow with an ADBC driver, and an open-source DuckDB extension so SQL written on a laptop runs on Athena. You opt in per workgroup; the preview is in five Regions.",
-   "why": "Athena has been the Trino-based, pay-per-byte-scanned answer for ad hoc SQL on S3. A second engine with a different SQL dialect changes what you say in a design round: the same query may behave differently per workgroup, and \"up to\" numbers from a preview are a claim to test, not a sizing input. The cost levers you already know (partitions, columnar files, fewer columns) still decide the bill.",
-   "try": "In module 7's in-app lab, run the same query on the Athena stand-in over JSON files, then over column files with a dt= filter, and note the bytes scanned and cost. Then write two lines: which of those savings come from the file layout and which could only come from a faster engine.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/",
+   "title": "Aurora PostgreSQL replicates into S3 Tables as Iceberg (preview)",
+   "summary": "On 2 December 2026 AWS put a managed integration into preview that copies Aurora PostgreSQL tables into Amazon S3 Tables as Apache Iceberg tables, usually within minutes. After a first full copy it carries inserts, updates, deletes and schema changes. You choose what to replicate by database, schema or table, and can leave columns out at the source, for example personal data. It needs Aurora PostgreSQL 16.4, 17.4 or 18.3 and later; pricing is not stated on the page.",
+   "why": "This is the Debezium to Kafka to MERGE path of module 6 sold as one switch. In a design round the questions do not go away: how far behind is the copy, what happens to the source's log when the target stalls, how do deletes and schema changes arrive, and how do you prove the two sides agree. A managed service changes who operates the pipeline, not whether you need reconciliation.",
+   "try": "In module 6's in-app lab, apply the change events by LSN and run the reconciliation exercise. Then write three lines: which of those checks you would still run yourself if the copy were a managed integration, and which signal would tell you it has fallen behind.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/",
    "source": "AWS What's New",
-   "mid": "s07",
-   "sec": "7.4"
+   "mid": "s06",
+   "sec": "6.9"
   },
   {
-   "title": "Amazon Redshift Serverless: run SQL in about 2 seconds with no setup",
-   "summary": "On 1 December 2026 AWS added an express configuration to Redshift Serverless: a service-managed regional endpoint that starts running SQL in about 2 seconds with no compute or network setup. It queries what is registered in the Glue Data Catalog (Redshift managed storage, S3 Tables, and Iceberg, Parquet, CSV and JSON on S3), uses the same engine and SQL as Redshift Serverless, and bills only while queries run. The same day AWS released an open-source Redshift extension for DuckDB that joins Redshift results with local Parquet and CSV files.",
-   "why": "The old reasons to pick Athena over Redshift for occasional queries were no cluster to set up and nothing to pay when idle. Both gaps are now smaller, so the choice in 7.4 rests more on workload shape: steady dashboards and many joins favour a warehouse, rare scans of raw files favour pay-per-scan. \"No network setup\" also means you should ask who may reach that endpoint and with which IAM permissions.",
-   "try": "Take the compute table in 7.4 and add one row for this endpoint: who pays when idle, what starts it, what it can read. Then, in module 7's lab, write the IAM statement that lets an analyst query one catalog database and nothing else, and check it with iam_allows.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/redshift-serverless-express-configuration/",
+   "title": "Database branching for Aurora PostgreSQL (preview)",
+   "summary": "On 2 December 2026 AWS announced branching for Aurora PostgreSQL in preview: an isolated copy-on-write branch of a production database for each developer, agent or pull request, with its own serverless compute that scales to zero. A branch inherits the parent's encryption, IAM controls, users and masking policies and is deleted when its time limit runs out. It needs Aurora PostgreSQL 17 or later and is in three Regions (Ohio, Frankfurt, Mumbai). Branching itself is free; you pay for the branch's compute and changed data.",
+   "why": "Rehearsing a schema migration on real data used to mean a restore or a clone that someone had to remember to delete. A branch per pull request makes the rehearsal cheap, which is the first step of the zero-downtime recipe in 6.8. Say the limits out loud: a branch proves the migration runs and how long it takes, not how it behaves under production write load or replication lag.",
+   "try": "Take the expand, backfill, switch, contract steps from section 6.8 and mark which ones a branch can rehearse and which only production traffic can test. One line each.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/",
    "source": "AWS What's New",
-   "mid": "s07",
-   "sec": "7.4"
+   "mid": "s06",
+   "sec": "6.8"
   },
   {
-   "title": "AWS Context is generally available: a context graph agents query over MCP",
-   "summary": "On 1 December 2026 AWS made AWS Context generally available in N. Virginia, Oregon and Ireland. It connects to the Glue Data Catalog, S3, Redshift, Aurora, RDS, DynamoDB and document stores such as SharePoint and Confluence, and builds a graph of business terms, calculations and rules. Agents read it through MCP tools; answers carry source lineage and follow each user's permissions. Curation with human review and evaluation tests are included; ontologies and Databricks and Snowflake connections are in preview. Creating and storing graphs for eligible AWS data services has no extra charge.",
-   "why": "An agent that writes SQL fails less on syntax than on meaning: which table is the source of truth, how \"active user\" is defined. Vendors are now shipping that meaning as a governed product behind MCP, with review and tests. As the architect you decide who owns each definition, how a change is approved, and how you prove the agent used the approved one.",
-   "try": "In module 7's MCP lab, add one tool that returns the approved definition of a metric with its owner and source table, and make the query tool refuse a metric that has no approved definition. Ask the same question with and without the tool and compare the SQL.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/",
-   "source": "AWS What's New",
-   "mid": "a03",
-   "sec": "A3.4"
-  },
-  {
-   "title": "Amazon Bedrock Gateway and smart routing (gated preview)",
-   "summary": "On 1 December 2026 AWS opened a gated preview, for selected customers, of Bedrock Gateway: a managed gateway that controls who may call which model, on Bedrock and supported outside providers, with daily, weekly or monthly dollar limits, fallback models and a record of every request (caller, model, cost) in your S3 bucket. Smart routing sends hard tasks to the largest model and easier ones to cheaper models. AWS cites early results of 40 to 50% lower inference cost at comparable quality, and a router can run in shadow mode on live traffic first.",
-   "why": "This is the LLM gateway of A6.6 as a managed service: identity, budgets, fallbacks, routing and an audit log in one place. The interview point is the trade-off, not the product: a router saves money only if the easy share of traffic is large and the quality check is yours, and \"early results\" from a vendor are not your numbers. Shadow mode is the right way to find out.",
-   "try": "In module A6's exercises, run the cascade on the stub models with 20%, 50% and 80% easy prompts and write down the cost per request each time. Find the share of easy prompts below which the cascade costs more than always calling the large model.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/",
-   "source": "AWS What's New",
-   "mid": "a06",
-   "sec": "A6.6"
-  },
-  {
-   "title": "AWS Billing: AI cost dashboard and budgets by account, model and user",
-   "summary": "On 1 December 2026 AWS added AI cost governance to Billing and Cost Management at no extra cost. A dashboard shows spend on Bedrock, AWS Quick and Kiro by account, Region, service, model and IAM principal within minutes of use. Budgets can be daily, weekly or monthly for the organization or linked accounts, with alerts; budgets per user and group are in preview. At launch, blocking new spend works only for Bedrock at the account level.",
-   "why": "Showback for AI has mostly been home-made: tags, gateway logs and a nightly job. Per-principal spend within minutes makes a unit cost per team or per feature much easier to defend. Note the limit: an alert is not a stop, and the only hard stop is a whole account, so per-team hard limits still belong in your gateway.",
-   "try": "In module O4's lab, take the showback exercise and add a model column to the usage rows; report cost per team and per model, and the unit cost per answered question. Decide which number you would alert on and which you would block on.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/",
-   "source": "AWS What's New",
-   "mid": "o04",
-   "sec": "O4.5"
-  },
-  {
-   "title": "Databricks: table metrics history system table is generally available",
-   "summary": "On 25 November 2026 Databricks made system.storage.table_metrics_history generally available. It records the daily storage size of Unity Catalog managed tables, so you can attribute storage cost to tables and find tables to clean up with a SQL query.",
-   "why": "Storage cost on a lakehouse hides in old versions, clones and tables nobody reads. A daily size history per table turns \"what grew last month and who owns it\" into one query, which is the evidence a cost review or a vacuum and retention decision needs.",
-   "try": "In module 8's in-app Delta lab, write 10 versions of a table, note the total file size, then optimize and vacuum and note it again. Write the query you would run on a daily size history to catch a table that doubled in a week.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/november",
-   "source": "Databricks release notes",
+   "title": "Snowflake: CLUSTER BY AUTO picks the clustering key for you (GA)",
+   "summary": "On 4 December 2026 Snowflake made automatic clustering key selection generally available. With CLUSTER BY AUTO, Snowflake chooses a table's clustering key and keeps watching it; a new IS_CLUSTER_BY_AUTO field shows whether Snowflake or a person set the key. Keys chosen this way are billed on different terms from keys you set yourself, so read the billing note before turning it on widely.",
+   "why": "Choosing a clustering key from the queries people actually run is a classic Snowflake interview question, and Databricks already offers the same idea for liquid clustering. The staff-level answer is now two parts: let the platform choose for ordinary tables, and know how to check its choice (pruning in the query profile, reclustering credits) for the few large tables where the bill matters.",
+   "try": "In section 8.4, re-read how micro-partition pruning works, then pick one large fact table you know and write down the key you would choose and the two queries that justify it. That is the check you would run against an automatic choice.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga",
+   "source": "Snowflake release notes",
    "mid": "s08",
-   "sec": "8.3"
+   "sec": "8.4"
+  },
+  {
+   "title": "Snowflake: a failed data quality check can hold back downstream tables (preview)",
+   "summary": "On 1 December 2026 Snowflake previewed violation actions for data quality checks. A check built on a data metric function can carry an ON_VIOLATION_ACTION that skips the refresh of downstream dynamic tables, or starts a task, when the check fails. Skipping refreshes needs checks that run on changes; the feature is for Enterprise Edition and higher.",
+   "why": "This is write, audit, publish built into the warehouse: bad data stops at the check instead of flowing into every dashboard. The trade-off to name in an interview is freshness against correctness. A blocked refresh means stale but trusted numbers, so someone must own the alert and the release, or the pipeline quietly stops moving.",
+   "try": "Using section 9.4, list for one of your tables which checks should block publishing and which should only warn. For each blocking check, write who gets paged and how the data is released once fixed.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-01-data-quality-violation-actions",
+   "source": "Snowflake release notes",
+   "mid": "s09",
+   "sec": "9.4"
+  },
+  {
+   "title": "Databricks: REPLACE USING flows are generally available",
+   "summary": "On 1 December 2026 Databricks made REPLACE USING flows generally available in Lakeflow pipelines and in streaming tables defined in SQL. An update replaces the rows that match the key columns, with SEQUENCE BY deciding the order when several changes arrive for one key. It needs Databricks Runtime 18.2 or later.",
+   "why": "Applying changes by key in the right order is the heart of module 6: without an ordering column, a late event overwrites a newer row. A declarative flow hides the MERGE but not the decisions, namely which columns are the key and which column orders the changes. Those two choices are what an interviewer probes.",
+   "try": "In module 6's in-app lab, apply the change events out of order and watch a late event bring back an old value; then fix it by ordering on the LSN. Write one line on which column you would give to SEQUENCE BY in a real pipeline and why a wall-clock timestamp is a weaker choice.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#replace-using-flows-are-now-generally-available",
+   "source": "Databricks release notes",
+   "mid": "s06",
+   "sec": "6.3"
+  },
+  {
+   "title": "Snowflake: role grants that expire on their own (GA)",
+   "summary": "On 1 December 2026 Snowflake made temporary role grants to users generally available. GRANT ROLE accepts FOR INTERVAL or UNTIL, so access ends without anyone running a revoke, and RESET EXPIRATION changes the end time. SHOW GRANTS and the GRANTS_TO_USERS view show an expires_on column. Granting the role again without an interval makes it permanent.",
+   "why": "Access that is granted for an incident and never removed is the most common audit finding in a data platform. Expiry in the grant itself turns break-glass and project access into something the platform enforces, and the expires_on column is ready-made audit evidence. The catch is the last sentence above: a careless re-grant silently makes temporary access permanent, so the grant path still needs review.",
+   "try": "In module O3's in-app lab, look at the access exercise and add one rule in words: which roles may only ever be granted with an end date, and what report would prove it to an auditor.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-01-temporary-role-grants-ga",
+   "source": "Snowflake release notes",
+   "mid": "o03",
+   "sec": "O3.3"
   }
  ]
 }
