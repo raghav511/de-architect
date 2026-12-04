@@ -114,7 +114,7 @@ Snowflake has three layers that scale separately.
 
 **Micro-partitions.** Every table is automatically divided into immutable micro-partitions of roughly 50 to 500 MB of uncompressed data, stored by column. For each one, Snowflake records the minimum and maximum of every column. A query's filters are checked against that metadata, and micro-partitions that cannot match are skipped. This is **pruning**, and it is why Snowflake has no indexes to manage.
 
-Pruning works well when data arrives in an order that matches how it is queried, as time-ordered events filtered by date do. When it does not, define a **clustering key**, and a background service reorganises the data. Clustering costs credits, so it is for very large tables with selective filters.
+Pruning works well when data arrives in an order that matches how it is queried, as time-ordered events filtered by date do. When it does not, define a **clustering key**, and a background service reorganises the data. Clustering costs credits, so it is for very large tables with selective filters. Since December 2026 `CLUSTER BY AUTO` lets Snowflake choose and maintain the key itself; on the few tables where the bill matters, still check its choice against the query profile.
 
 **Compute behaviour to know.**
 

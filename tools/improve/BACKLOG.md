@@ -23,11 +23,14 @@ Top unblocked item goes next. Each item: goal served (1 understand, 2 remember, 
 22. **Review 2026-11-21: deny policies on AI securables and pipeline flows as Unity Catalog objects** (o03, beta on Databricks 12 Nov): one paragraph in the access section once GA. Test: validate.
 23. **Review 2026-11-21: company questions have not grown since 7 Nov** (`data/recent.json`): the refresh cannot confirm dated reports from search summaries alone; try public dated sources (LeetCode Discuss, Medium posts with dates) and log what was searched. Test: refresh note lists searches.
 24. **Review 2026-11-21: reel beats for the 8.4 dynamic tables default and 4.6 batched tests**: add one Inside and caveats beat each in `tools/reels/auto/s08.json` and `s04.json` and record them. Test: build.py, voice.py.
-25. **Review 2026-11-27: Postgres 19 in the Postgres lens** (d01 D1.9; released 19 Nov 2026): read the release notes, say which answers change and add the release each feature needs. Test: validate, flows Postgres lens.
 26. **Review 2026-11-27: 36 chapter sections have no reel series** (a03 A3.6, a06 A6.10 to A6.12, c13 four, c14 three, c15 two, o04 seven, o05 eight, s09 9.6): `python3 tools/reels/write.py <mid>` one module a night, then build and record. Test: build.py, smoke Reels.
 27. **Review 2026-11-27: a network layer and customer-owned retention in guardrails** (a06 A6.11): AWS WAF AI Security rules for LLM, MCP and A2A endpoints (GA 23 Nov) and Anthropic Enterprise Frontier Safeguards (beta); one paragraph and one interview question. Test: validate.
 28. **Review 2026-11-27: vector sizing with 16, 4 and 2 bits per dimension** (a05 A5.9, OpenSearch 3.9): extend the 10 million documents sizing answer. Test: validate.
 29. **Review 2026-11-27: AI 7 has no design problem** (validate.py warning): add one to `data/design.json`. Test: validate has no warning for a07.
+30. **Review 2026-12-04: managed CDC into Iceberg** (s06 6.9 and the platform step): Aurora PostgreSQL to S3 Tables replication is in preview since 2 Dec 2026; once it is generally available, add it to the lens row on when to move off Debezium, with lag, deletes and reconciliation as the questions to ask. Test: validate, steps check.
+31. **Review 2026-12-04: Postgres 19 in the D1.9 reels**: the lens text now covers REPACK CONCURRENTLY, parallel autovacuum, logical decoding without a restart, WAIT FOR LSN and pg_plan_advice; add one Inside and caveats beat on them to `tools/reels/auto/d01.json` and record it. Test: build.py, voice.py.
+32. **Review 2026-12-04: model ids in lab code** (s02 chapter example uses a dated Claude Haiku 4.5 id; Claude Sonnet 4.5 was retired on the API on 30 Nov 2026): check each model id in `data/program/*.txt` against the current models page and prefer an alias or a note that ids retire. Test: validate.
+33. **Review 2026-12-04: a data quality gate in the warehouse** (s09 9.4): Snowflake violation actions on data metric functions (preview 1 Dec 2026) skip downstream dynamic table refreshes; one sentence in write, audit, publish once it is generally available. Test: validate.
 
 ## Needs approval (do not build until the user approves in chat)
 
@@ -38,6 +41,7 @@ Top unblocked item goes next. Each item: goal served (1 understand, 2 remember, 
 
 ## Done
 
+- Review 2026-12-04: Postgres 19 in the Postgres lens (D1.9: REPACK CONCURRENTLY, parallel autovacuum and scoring, wraparound warnings, logical decoding without a restart, sequence replication, WAIT FOR LSN, pg_plan_advice); was item 25.
 - Reels page error (backlog 1): the cause was reel pictures in a shape the engine did not draw (flows given as steps or nodes) in a neighbouring reel; the engine now never throws on a picture, build.py normalizes and checks every picture, reels without beats are dropped; Q41; the reels journey no longer clicks a fixed option of a shuffled check.
 - Unguessable quizzes (critic review item 3): per-attempt option order, answers by option, 189 options reworded (right option longest 87% → 21%), validate.py rule, quiz-same, Q36–Q39. Left: about 1,000 reel checks still have the right option longest (order is now shuffled; the daily reel review rewords up to 15 a day).
 - 1.35.2: Iceberg architect's lens (2.9, linked from 8.5) with 6 internals answers (v3 deletion vectors), 3 interview and 3 quiz questions, 8 reels.
