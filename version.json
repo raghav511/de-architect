@@ -1,7 +1,7 @@
 {
-  "version": "1.50.10",
+  "version": "1.50.11",
   "date": "2026-12-05",
   "notes": [
-    "Reel review (15 Python 4 reels): a cached property never refreshes itself, so use it only when its inputs do not change; 10 checks evened out so the right answer is not the longest."
+    "Weekly review: the Postgres lens (D1.9) now covers Postgres 19 (rebuilding a table without a long lock, parallel autovacuum, logical decoding without a restart, waiting for a replica to catch up, planner advice); 8.4 says Snowflake can choose the clustering key itself; O3.3 says a grant can carry its own end date."
   ]
 }

@@ -57,7 +57,7 @@ Detection rules use patterns (emails, phone numbers, card numbers with a Luhn ch
 - Rows are filtered by the user's region (**row-level security**).
 - Columns tagged `confidential.salary` are denied outright to everyone outside HR.
 
-Combine them in practice: roles for coarse access (which domains you may query at all), attributes and tags for fine rules. Add **least privilege** (start with nothing), **just-in-time access** for rare needs (granted for a day, then removed), and **access reviews** every quarter where owners confirm or remove grants.
+Combine them in practice: roles for coarse access (which domains you may query at all), attributes and tags for fine rules. Add **least privilege** (start with nothing), **just-in-time access** for rare needs (granted for a day, then removed; some platforms put the end date in the grant itself, as Snowflake's `GRANT ROLE ... FOR INTERVAL` or `UNTIL` does, with an `expires_on` column as audit evidence), and **access reviews** every quarter where owners confirm or remove grants.
 
 ## O3.4 Masking, tokenisation and pseudonymisation
 
