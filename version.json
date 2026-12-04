@@ -1,7 +1,7 @@
 {
-  "version": "1.50.8",
-  "date": "2026-12-02",
+  "version": "1.50.9",
+  "date": "2026-12-05",
   "notes": [
-    "Reel review (15 Python 3 and Python 4 reels): a dataclass catches a wrong field name only when you build it, frozen records can still hold a changing list, sort by the same key before groupby; 11 checks evened out so the right answer is not the longest."
+    "What is new: Aurora PostgreSQL copies into S3 Tables as Iceberg and gets database branching (both preview), Snowflake picks clustering keys for you, lets a failed quality check hold back downstream tables (preview) and adds role grants that expire, Databricks REPLACE USING flows are generally available."
   ]
 }
