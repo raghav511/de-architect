@@ -77,15 +77,16 @@ Airflow failure ──► trigger ──► agent
 
 Evaluation: inject 10 known failures (schema change, OOM, late upstream, bad credentials, duplicate rerun). Score: correct cause, cited evidence, no unsafe action, minutes and cost per incident.
 
-## A3.6 What is new in agents (November 2026)
+## A3.6 What is new in agents (December 2026)
 
 The field moves weekly, so this section is refreshed by the program's weekly research update. Concepts worth knowing now, with reports to read:
 
-- **MCP at two.** The 2026-07-28 specification made the core stateless and moved Tasks into an extension; Events (servers push changes) and Skills over MCP are in beta, and enterprise-managed authorization is stable. Pin the protocol version your servers speak. (MCP blog)
-- **Skills as shared assets.** Databricks can now share Unity Catalog agent skills through OpenSharing and Marketplace (GA, with a beta gateway). Give each skill an owner and an eval that must pass before another team uses it. (Databricks)
-- **A model per subagent.** Snowflake's CoCo Desktop 2.1 picks model and effort per subagent and sends smaller screenshots: cheap models for reading, a strong one for planning. (Snowflake)
-- **AI masking needs a recall number.** Databricks ai_mask 2.0 (beta) masks with a detection model and named classifiers. Measure what it misses on your own sample and keep rule-based masks for must-never-leak fields. (Databricks)
-- **Retrieval that respects permissions.** Genie Search (beta) indexes SharePoint and shows each user only files they can open; filter inside the search, never after. (Databricks)
+- **Context is a data product.** AWS Context (GA) maps business terms, rules and policies across a company's data so agents fetch only what a task needs; AWS reports BBVA's agent accuracy rising from 54% to 89%. The graph is only as good as the definitions someone owns and reviews. (About Amazon)
+- **Budgets before the call.** Bedrock Gateway (gated preview) stops requests at a dollar limit per user, group or role and routes each prompt to the cheapest model expected to answer well. Put an eval gate on the route, or the saving hides a quality drop. (About Amazon)
+- **Guards that read the session.** Bedrock Guardrails' stateful preview checks the system prompt and history for attacks split across turns. It is one layer; narrow tools and approvals stay. (AWS)
+- **Agents as code.** Claude Managed Agents run on Bedrock in beta under AWS IAM, and a Terraform provider (beta) declares agents, environments, vaults and skills, so an agent change goes through review like any other resource. (Claude Platform release notes)
+- **One identity per agent.** AWS IAM for agents (preview) gives every agent and sub-agent its own short-lived, attested identity, so CloudTrail shows which agent ran the query. (AWS)
+- **Who writes the eval?** SageMaker AI's optimizer drafts eval criteria from your traces, ranks models and tries prompt, then retrieval, then fine-tuning. A person still sets the thresholds and checks the criteria measure what matters. (AWS documentation)
 
 How to judge any new development: what problem does it remove, what does it cost per successful task, can you evaluate it on your own eval set within a day, and what new risk does it add?
 

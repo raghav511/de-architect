@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-05",
- "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
- "items": [
-  {
-   "title": "Aurora PostgreSQL replicates into S3 Tables as Iceberg (preview)",
-   "summary": "On 2 December 2026 AWS put a managed integration into preview that copies Aurora PostgreSQL tables into Amazon S3 Tables as Apache Iceberg tables, usually within minutes. After a first full copy it carries inserts, updates, deletes and schema changes. You choose what to replicate by database, schema or table, and can leave columns out at the source, for example personal data. It needs Aurora PostgreSQL 16.4, 17.4 or 18.3 and later; pricing is not stated on the page.",
-   "why": "This is the Debezium to Kafka to MERGE path of module 6 sold as one switch. In a design round the questions do not go away: how far behind is the copy, what happens to the source's log when the target stalls, how do deletes and schema changes arrive, and how do you prove the two sides agree. A managed service changes who operates the pipeline, not whether you need reconciliation.",
-   "try": "In module 6's in-app lab, apply the change events by LSN and run the reconciliation exercise. Then write three lines: which of those checks you would still run yourself if the copy were a managed integration, and which signal would tell you it has fallen behind.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/",
-   "source": "AWS What's New",
-   "mid": "s06",
-   "sec": "6.9"
-  },
-  {
-   "title": "Database branching for Aurora PostgreSQL (preview)",
-   "summary": "On 2 December 2026 AWS announced branching for Aurora PostgreSQL in preview: an isolated copy-on-write branch of a production database for each developer, agent or pull request, with its own serverless compute that scales to zero. A branch inherits the parent's encryption, IAM controls, users and masking policies and is deleted when its time limit runs out. It needs Aurora PostgreSQL 17 or later and is in three Regions (Ohio, Frankfurt, Mumbai). Branching itself is free; you pay for the branch's compute and changed data.",
-   "why": "Rehearsing a schema migration on real data used to mean a restore or a clone that someone had to remember to delete. A branch per pull request makes the rehearsal cheap, which is the first step of the zero-downtime recipe in 6.8. Say the limits out loud: a branch proves the migration runs and how long it takes, not how it behaves under production write load or replication lag.",
-   "try": "Take the expand, backfill, switch, contract steps from section 6.8 and mark which ones a branch can rehearse and which only production traffic can test. One line each.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/",
-   "source": "AWS What's New",
-   "mid": "s06",
-   "sec": "6.8"
-  },
-  {
-   "title": "Snowflake: CLUSTER BY AUTO picks the clustering key for you (GA)",
-   "summary": "On 4 December 2026 Snowflake made automatic clustering key selection generally available. With CLUSTER BY AUTO, Snowflake chooses a table's clustering key and keeps watching it; a new IS_CLUSTER_BY_AUTO field shows whether Snowflake or a person set the key. Keys chosen this way are billed on different terms from keys you set yourself, so read the billing note before turning it on widely.",
-   "why": "Choosing a clustering key from the queries people actually run is a classic Snowflake interview question, and Databricks already offers the same idea for liquid clustering. The staff-level answer is now two parts: let the platform choose for ordinary tables, and know how to check its choice (pruning in the query profile, reclustering credits) for the few large tables where the bill matters.",
-   "try": "In section 8.4, re-read how micro-partition pruning works, then pick one large fact table you know and write down the key you would choose and the two queries that justify it. That is the check you would run against an automatic choice.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-optima-clustering-key-selection-ga",
-   "source": "Snowflake release notes",
-   "mid": "s08",
-   "sec": "8.4"
-  },
-  {
-   "title": "Snowflake: a failed data quality check can hold back downstream tables (preview)",
-   "summary": "On 1 December 2026 Snowflake previewed violation actions for data quality checks. A check built on a data metric function can carry an ON_VIOLATION_ACTION that skips the refresh of downstream dynamic tables, or starts a task, when the check fails. Skipping refreshes needs checks that run on changes; the feature is for Enterprise Edition and higher.",
-   "why": "This is write, audit, publish built into the warehouse: bad data stops at the check instead of flowing into every dashboard. The trade-off to name in an interview is freshness against correctness. A blocked refresh means stale but trusted numbers, so someone must own the alert and the release, or the pipeline quietly stops moving.",
-   "try": "Using section 9.4, list for one of your tables which checks should block publishing and which should only warn. For each blocking check, write who gets paged and how the data is released once fixed.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-01-data-quality-violation-actions",
-   "source": "Snowflake release notes",
-   "mid": "s09",
-   "sec": "9.4"
-  },
-  {
-   "title": "Databricks: REPLACE USING flows are generally available",
-   "summary": "On 1 December 2026 Databricks made REPLACE USING flows generally available in Lakeflow pipelines and in streaming tables defined in SQL. An update replaces the rows that match the key columns, with SEQUENCE BY deciding the order when several changes arrive for one key. It needs Databricks Runtime 18.2 or later.",
-   "why": "Applying changes by key in the right order is the heart of module 6: without an ordering column, a late event overwrites a newer row. A declarative flow hides the MERGE but not the decisions, namely which columns are the key and which column orders the changes. Those two choices are what an interviewer probes.",
-   "try": "In module 6's in-app lab, apply the change events out of order and watch a late event bring back an old value; then fix it by ordering on the LSN. Write one line on which column you would give to SEQUENCE BY in a real pipeline and why a wall-clock timestamp is a weaker choice.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#replace-using-flows-are-now-generally-available",
-   "source": "Databricks release notes",
-   "mid": "s06",
-   "sec": "6.3"
-  },
-  {
-   "title": "Snowflake: role grants that expire on their own (GA)",
-   "summary": "On 1 December 2026 Snowflake made temporary role grants to users generally available. GRANT ROLE accepts FOR INTERVAL or UNTIL, so access ends without anyone running a revoke, and RESET EXPIRATION changes the end time. SHOW GRANTS and the GRANTS_TO_USERS view show an expires_on column. Granting the role again without an interval makes it permanent.",
-   "why": "Access that is granted for an incident and never removed is the most common audit finding in a data platform. Expiry in the grant itself turns break-glass and project access into something the platform enforces, and the expires_on column is ready-made audit evidence. The catch is the last sentence above: a careless re-grant silently makes temporary access permanent, so the grant path still needs review.",
-   "try": "In module O3's in-app lab, look at the access exercise and add one rule in words: which roles may only ever be granted with an end date, and what report would prove it to an auditor.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-01-temporary-role-grants-ga",
-   "source": "Snowflake release notes",
-   "mid": "o03",
-   "sec": "O3.3"
-  }
- ]
+  "updated": "2026-12-06",
+  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
+  "items": [
+    {
+      "title": "AWS Context is generally available: a shared map of business data for agents",
+      "summary": "AWS made AWS Context generally available during re:Invent (1 December 2026). It builds a graph of how a company's data connects, with business terms, rules and policies, so an agent retrieves only the context a task needs. Creating and storing the graph is free for Aurora, RDS, DynamoDB, Athena, Redshift and S3 Tables. Snowflake and Databricks catalogs, ontologies and automatic discovery of metadata and lineage are in preview. AWS reports BBVA's agent accuracy rising from 54% to 89% in early testing and agents finding the right dashboard 40% more often inside Amazon.",
+      "why": "Text-to-SQL agents fail less on SQL than on meaning: which table is the trusted one, what 'active customer' means, which join is allowed. That is the semantic layer and catalog work a data architect already owns. A context graph only helps if the definitions in it are owned, reviewed and current, so treat it as a governed data product, not a crawler output.",
+      "try": "In projects/ai-foundations, run lab5_evals.py on ten warehouse questions twice: once with only table names in the prompt, once with a short glossary (metric definitions, the trusted table for each). Record accuracy and tokens for both runs.",
+      "url": "https://www.aboutamazon.com/news/aws/aws-context-launches-free-context-graph-creation",
+      "source": "About Amazon",
+      "mid": "a03",
+      "sec": "A3.6"
+    },
+    {
+      "title": "Amazon Bedrock Gateway: dollar limits per user and smart routing between models (gated preview)",
+      "summary": "On 1 December 2026 AWS put Bedrock Gateway and smart routing into gated preview. The gateway sets spending limits in dollars per user, group or IAM role and stops requests before they reach a model once a limit is hit; limit changes go to CloudTrail and each response shows the remaining budget. It also fronts models outside Bedrock, including self-hosted ones. Smart routing sends each request to the cheapest model in a family that should answer well; AWS reports quality comparable to the strongest model at 40 to 50% lower inference cost, and you can first replay real traffic to see which model it would have chosen. Smart routing works with Anthropic and OpenAI models in preview; no prices are published.",
+      "why": "This is A6.6's LLM gateway sold as a managed service: budgets enforced before the call, one audit trail, routing as a cost lever. The interview question stays the same: how do you know the cheap route did not quietly lower quality? Routing without an eval gate on your own tasks is a cost cut with an unknown bill in accuracy.",
+      "try": "Use lab7_optimise.py in projects/ai-foundations to send the same 20 tasks to a small and a large model, score both with lab5_evals.py, and write the routing rule you would trust: which tasks go small, and the quality drop at which you would stop.",
+      "url": "https://www.aboutamazon.com/news/aws/amazon-bedrock-gateway-smart-routing-reduced-ai-costs",
+      "source": "About Amazon",
+      "mid": "a06",
+      "sec": "A6.6"
+    },
+    {
+      "title": "Bedrock Guardrails checks the whole session, not just the last message (gated preview)",
+      "summary": "On 30 November 2026 AWS opened a gated preview of stateful guardrails in Amazon Bedrock Guardrails, for allowlisted customers in US East (N. Virginia) and US West (Oregon). Requests are checked against the system prompt and the session history, and a Stateful Prompt attack check looks for attacks spread across several turns while aiming for fewer false positives.",
+      "why": "Many prompt injections are split across turns or arrive through a tool result several steps earlier, so a filter that sees one message at a time misses them. For agent pipelines over your own data, this is the input layer of A6.11's guardrails in layers. It does not replace narrow tools and approvals: a guard that reads more context still has a miss rate, and you need to measure it.",
+      "try": "Add three multi-turn injection cases to the red-team set used by lab11_eval.py in projects/ai-foundations (the harmful request split over two or three turns) and check whether your agent's per-message guard catches them.",
+      "url": "https://aws-news.com/article/2026-11-30-amazon-bedrock-guardrails-announces-stateful-guardrails-in-gated-preview",
+      "source": "AWS What's New (via aws-news.com)",
+      "mid": "a06",
+      "sec": "A6.11"
+    },
+    {
+      "title": "Claude Managed Agents on Amazon Bedrock (beta), and a Terraform provider for agents",
+      "summary": "On 1 December 2026 Anthropic launched Claude Managed Agents in beta on Amazon Bedrock: AWS operates it and bills the usage, and AWS IAM controls access, with tools and code staying in the customer's account. On 3 December Anthropic released a Terraform provider in beta (source anthropics/anthropic) that manages workspaces, service accounts and federation rules, and Managed Agents resources such as agents, environments, vaults and skills.",
+      "why": "Agents become infrastructure you review in a pull request: the agent's model, tools, skills and secrets are declared, versioned and rolled back like any other resource. For a data platform team this is the golden-path question from O2: the template that gives every team the same safe agent setup.",
+      "try": "Write the on-call agent from lab10_oncall.py in projects/ai-foundations as a short declaration (model, tools, budget, approval rule) in a text file, then list which line you would require a second reviewer for.",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source": "Claude Platform release notes",
+      "mid": "a03",
+      "sec": "A3.1"
+    },
+    {
+      "title": "AWS IAM for agents: each agent and sub-agent gets its own identity (preview)",
+      "summary": "AWS IAM for agents, in preview since re:Invent, issues each workload, including agents and sub-agents, its own SPIFFE-compliant identity at runtime, only after the workload proves what it is, with short-lived credentials that renew through periodic attestation. Existing IAM roles, policies and SCPs can be scoped to one workload identity, and every action is traceable in CloudTrail. It reaches Snowflake and Databricks through a Credential Broker and AWS MCP servers through Enterprise-Managed Authorization.",
+      "why": "An agent that runs SQL under a shared service account makes the audit trail useless: you cannot tell which agent, or which sub-agent, dropped the table. Per-agent identity lets you grant a reader agent SELECT and nothing else, and answer the governance question from O3 of who did what.",
+      "try": "In lab9_mcp_server.py in projects/ai-foundations, add an agent id to each log line and refuse run_sql for any id not on a two-entry allowlist. Then call it from lab9_client.py with an allowed and an unknown id.",
+      "url": "https://aws.amazon.com/iam/agents/",
+      "source": "AWS",
+      "mid": "o03",
+      "sec": "O3.3"
+    },
+    {
+      "title": "SageMaker AI optimizer: an agent that writes your eval criteria, then the leaderboard",
+      "summary": "Amazon SageMaker AI added an agent-guided optimizer in the re:Invent week. You describe the use case and share examples or production traces; the agent drafts criteria for quality, latency and cost, builds an evaluation set, and you set each threshold. It ranks candidate models, including the one you use today, on a leaderboard, tries the cheapest fix first (a better prompt, then retrieval, then fine-tuning), can shadow-test a winner on a copy of live traffic and then scores a sample of production traffic. Everything it does is saved as code in your Git repo; it is in US East (N. Virginia) and US West (Oregon).",
+      "why": "The order of fixes is the one A6.10 teaches: prompt, then retrieval, then fine-tuning. The risk is in step one: if the agent writes the criteria and the test set, a person still has to check they measure what the business needs. An eval nobody owns tends to drift towards what is easy to score.",
+      "try": "Run lab5_evals.py in projects/ai-foundations, then write three pass thresholds yourself (quality, p95 latency, cost per task) before looking at the scores, and note which candidate would have shipped under each.",
+      "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-ai-optimizer.html",
+      "source": "AWS documentation",
+      "mid": "a06",
+      "sec": "A6.10"
+    }
+  ]
 }

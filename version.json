@@ -1,7 +1,7 @@
 {
-  "version": "1.50.11",
-  "date": "2026-12-05",
+  "version": "1.50.12",
+  "date": "2026-12-06",
   "notes": [
-    "Weekly review: the Postgres lens (D1.9) now covers Postgres 19 (rebuilding a table without a long lock, parallel autovacuum, logical decoding without a restart, waiting for a replica to catch up, planner advice); 8.4 says Snowflake can choose the clustering key itself; O3.3 says a grant can carry its own end date."
+    "Weekly refresh: What is new has six items from AWS re:Invent and Anthropic (a shared context map for agents, spending limits and model routing, guardrails that read the whole conversation, agents set up as code, one identity per agent, an agent that drafts your evals), and AI 3's What is new in agents section is updated for December."
   ]
 }
