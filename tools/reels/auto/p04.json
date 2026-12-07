@@ -3716,9 +3716,9 @@
     "check": {
      "q": "What does Python do with type hints when it runs your code?",
      "opts": [
-      "Rejects wrong types",
+      "Rejects any value with the wrong type",
       "Ignores them; tools like mypy use them",
-      "Converts values to the hinted type"
+      "Converts every value to the hinted type"
      ],
      "ans": 1,
      "why": "Hints are notes for people and checkers. Python does not enforce them at runtime."
@@ -3928,13 +3928,14 @@
       }
      },
      {
-      "say": "Two gotchas. First, a bare list of dict says nothing about the keys inside, so a typo in a key still slips through. A typed dictionary or a class fixes that. Second, hints can lie. If the function can return None and you wrote Trip, the checker trusts you.",
+      "say": "Three gotchas. First, a bare list of dict says nothing about the keys inside, so a typo in a key still slips through. A typed dictionary or a class fixes that. Second, hints can lie. If the function can return None and you wrote Trip, the checker trusts you. Third, the type Any switches checking off, and it spreads from untyped libraries.",
       "show": {
        "t": "points",
-       "title": "Two gotchas",
+       "title": "Three gotchas",
        "items": [
         "list of dict hides the keys: use a typed dict or class",
-        "A hint can lie, and the checker trusts it"
+        "A hint can lie, and the checker trusts it",
+        "Any switches checking off, and it spreads"
        ]
       }
      },
@@ -3960,16 +3961,17 @@
     "check": {
      "q": "A function can return None but is hinted as returning Trip. What happens?",
      "opts": [
-      "Python raises an error at runtime",
+      "Python raises a type error at runtime instead",
       "The checker trusts the hint and misses bugs",
-      "The hint is auto-corrected"
+      "The checker quietly corrects the hint for you"
      ],
      "ans": 1,
      "why": "Checkers trust declared types, so a dishonest hint hides real None bugs."
     },
     "work": [
      "Add a type checker step to your CI so wrong hints fail the pull request.",
-     "Replace list of dict with a TypedDict or dataclass where keys matter."
+     "Replace list of dict with a TypedDict or dataclass where keys matter.",
+     "Search for Any and ignored imports on shared interfaces, and give them real types."
     ]
    },
    {
@@ -4104,9 +4106,9 @@
     "check": {
      "q": "Data arrives from an external API with unknown quality. What protects you?",
      "opts": [
-      "Type hints alone",
+      "Type hints alone on every function signature",
       "Runtime validation like Pydantic at the boundary",
-      "A bigger mypy strictness setting"
+      "A much stricter mypy setting across the codebase"
      ],
      "ans": 1,
      "why": "Hints vanish at runtime, so untrusted input needs real validation where it enters."
@@ -4136,7 +4138,7 @@
       }
      },
      {
-      "say": "Each person has one job. The chef cooks, the waiter serves, the cashier takes payment. If the cashier also cooks, one bad day breaks everything.",
+      "say": "Each person has one job. The chef cooks, the waiter serves, the cashier takes payment. If the cashier also cooks, a queue at the till burns the food, and one bad day breaks everything. Separate jobs mean one problem stays in one place.",
       "show": {
        "t": "scene",
        "title": "One person, one *job*",
@@ -4201,7 +4203,7 @@
       }
      },
      {
-      "say": "New dish? Add a recipe card. Nobody rewrites the kitchen rules. A design round gives you about an hour to build something small, like a parking lot, using this same habit.",
+      "say": "New dish? Add a recipe card. Nobody rewrites the kitchen rules, so the dishes that already work keep working. Good object design is the same habit: each class has one job, and new behaviour arrives as a new piece. A design round gives you about an hour to build something small, like a parking lot, this way.",
       "show": {
        "t": "points",
        "title": "The habit",
@@ -4216,10 +4218,10 @@
     "check": {
      "q": "In the restaurant analogy, what does adding a new dish by adding a recipe card represent?",
      "opts": [
-      "Rewriting the whole system",
-      "Extending behaviour by adding a new piece without editing old ones",
-      "Hiring more cashiers",
-      "Removing the waiter"
+      "Rewriting the whole system each time a new feature arrives",
+      "Adding a new piece without editing the ones that work",
+      "Hiring more cashiers so the payment queue gets shorter",
+      "Removing the waiter so the chef serves every table"
      ],
      "ans": 1,
      "why": "Adding a card leaves existing rules untouched, which mirrors extending software by adding a class instead of changing working code."
@@ -4400,10 +4402,10 @@
     "check": {
      "q": "Why does the lot call one fee method on any pricing class instead of checking its type?",
      "opts": [
-      "It runs faster",
+      "The call runs faster when no type is checked first",
       "New pricing types can be added without editing the lot",
-      "Types cannot be checked in Python",
-      "It saves memory"
+      "Python has no way to check an object's type at runtime",
+      "It saves memory because fewer classes get loaded"
      ],
      "ans": 1,
      "why": "Because every pricing class offers the same method, the lot stays unchanged when you add a new one."
@@ -4528,10 +4530,10 @@
     "check": {
      "q": "What is the main testing benefit of passing a pricing object into the lot instead of creating it inside?",
      "opts": [
-      "Fewer lines of code",
+      "It always needs fewer lines of code overall",
       "You can inject a fake with a known fee",
-      "Pricing runs in parallel",
-      "It removes the need for classes"
+      "Pricing can then run in parallel",
+      "It removes the need for any classes"
      ],
      "ans": 1,
      "why": "Injected dependencies can be replaced by fakes, so you test the lot alone with predictable fees."
@@ -5182,9 +5184,9 @@
     "check": {
      "q": "You add a Protocol called Source and run with an object lacking read. When does it fail?",
      "opts": [
-      "At class definition, Python enforces Protocols",
-      "In the type checker if you run one, otherwise at runtime when read is called",
-      "Never, Python skips missing methods"
+      "At class definition, because Python enforces every Protocol",
+      "In a type checker if you run one, else when read is called",
+      "Never, because Python quietly skips any missing methods"
      ],
      "ans": 1,
      "why": "Protocols are for static checkers. Python itself only fails with AttributeError when the missing method is actually called."
@@ -5208,7 +5210,7 @@
       }
      },
      {
-      "say": "Use it for one shallow level: an abstract base that holds shared logic, like retries, with subclasses filling in one method. Python then refuses to build a subclass that forgets it.",
+      "say": "Use it for one shallow level: an abstract base that holds shared logic, like retries, with subclasses filling in one method. Python then refuses to create an object from a subclass that forgets it.",
       "show": {
        "t": "scene",
        "title": "One *shallow* level",
@@ -5313,8 +5315,8 @@
     "check": {
      "q": "You have 3 sources and 4 sinks that vary independently. What is the best design?",
      "opts": [
-      "12 subclasses, one per pair",
-      "One base class with flags for every case",
+      "Write 12 subclasses, one for each source and sink pair",
+      "One base class with a flag for every source and sink",
       "Compose a pipeline from 3 source and 4 sink parts"
      ],
      "ans": 2,

@@ -1,7 +1,7 @@
 {
-  "version": "1.50.12",
-  "date": "2026-12-06",
+  "version": "1.50.13",
+  "date": "2026-12-07",
   "notes": [
-    "Weekly refresh: What is new has six items from AWS re:Invent and Anthropic (a shared context map for agents, spending limits and model routing, guardrails that read the whole conversation, agents set up as code, one identity per agent, an agent that drafts your evals), and AI 3's What is new in agents section is updated for December."
+    "Reel review: type hint reels now warn that the type Any switches checking off, the design-round opener is fuller, and 11 quick checks no longer give the answer away by length."
   ]
 }
