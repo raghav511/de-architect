@@ -928,9 +928,9 @@
     "check": {
      "q": "A cook finds one ticket with no price. Which response matches good error handling?",
      "opts": [
-      "Throw away every ticket and start again",
+      "Throw away every ticket and start the whole night again",
       "Set that ticket aside, note it on a list, keep cooking",
-      "Ignore it and hope nobody notices"
+      "Ignore it, send the dish out and hope nobody notices"
      ],
      "ans": 1,
      "why": "Handle the specific, expected problem visibly and carry on. Hiding it or overreacting both cause worse outcomes."
@@ -1230,9 +1230,9 @@
     "check": {
      "q": "Why is except Exception around a whole job still dangerous?",
      "opts": [
-      "It catches Control C",
-      "It also swallows bugs like NameError, turning them into silent wrong data",
-      "It makes the job slower"
+      "It catches Control C, so the job can never be interrupted",
+      "It swallows bugs like NameError as silently wrong data",
+      "It makes every row slower, since handlers cost time"
      ],
      "ans": 1,
      "why": "Exception does not include KeyboardInterrupt, but it does include programming bugs, which then hide as skipped rows."
@@ -1393,9 +1393,9 @@
     "check": {
      "q": "A nightly job quarantines bad rows. Suddenly 40 percent are bad. What should it do?",
      "opts": [
-      "Keep quarantining and finish",
-      "Abort and alert, since a threshold breach signals an upstream break",
-      "Retry each bad row three times"
+      "Keep quarantining and finish, since bad rows are expected",
+      "Abort and alert, since a jump signals an upstream break",
+      "Retry each bad row three times, in case the error passes"
      ],
      "ans": 1,
      "why": "A sudden jump means a systemic cause, not stray bad rows. Retrying bad data never fixes it, and finishing hides the break."
