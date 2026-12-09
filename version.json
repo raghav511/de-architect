@@ -1,7 +1,7 @@
 {
-  "version": "1.50.14",
+  "version": "1.50.15",
   "date": "2026-12-09",
   "notes": [
-    "What is new: 6 items on Databricks streaming and pipelines, Snowflake dynamic tables, access policies on views and long agent calls over MCP."
+    "Reel review: retries now show the arithmetic (three attempts in three layers is 27 requests), random waits between zero and the backoff with a cap, and a note that log arguments are still computed; 13 quick checks evened out."
   ]
 }
