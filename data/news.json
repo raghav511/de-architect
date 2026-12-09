@@ -1,66 +1,66 @@
 {
-  "updated": "2026-12-06",
-  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
-  "items": [
-    {
-      "title": "AWS Context is generally available: a shared map of business data for agents",
-      "summary": "AWS made AWS Context generally available during re:Invent (1 December 2026). It builds a graph of how a company's data connects, with business terms, rules and policies, so an agent retrieves only the context a task needs. Creating and storing the graph is free for Aurora, RDS, DynamoDB, Athena, Redshift and S3 Tables. Snowflake and Databricks catalogs, ontologies and automatic discovery of metadata and lineage are in preview. AWS reports BBVA's agent accuracy rising from 54% to 89% in early testing and agents finding the right dashboard 40% more often inside Amazon.",
-      "why": "Text-to-SQL agents fail less on SQL than on meaning: which table is the trusted one, what 'active customer' means, which join is allowed. That is the semantic layer and catalog work a data architect already owns. A context graph only helps if the definitions in it are owned, reviewed and current, so treat it as a governed data product, not a crawler output.",
-      "try": "In projects/ai-foundations, run lab5_evals.py on ten warehouse questions twice: once with only table names in the prompt, once with a short glossary (metric definitions, the trusted table for each). Record accuracy and tokens for both runs.",
-      "url": "https://www.aboutamazon.com/news/aws/aws-context-launches-free-context-graph-creation",
-      "source": "About Amazon",
-      "mid": "a03",
-      "sec": "A3.6"
-    },
-    {
-      "title": "Amazon Bedrock Gateway: dollar limits per user and smart routing between models (gated preview)",
-      "summary": "On 1 December 2026 AWS put Bedrock Gateway and smart routing into gated preview. The gateway sets spending limits in dollars per user, group or IAM role and stops requests before they reach a model once a limit is hit; limit changes go to CloudTrail and each response shows the remaining budget. It also fronts models outside Bedrock, including self-hosted ones. Smart routing sends each request to the cheapest model in a family that should answer well; AWS reports quality comparable to the strongest model at 40 to 50% lower inference cost, and you can first replay real traffic to see which model it would have chosen. Smart routing works with Anthropic and OpenAI models in preview; no prices are published.",
-      "why": "This is A6.6's LLM gateway sold as a managed service: budgets enforced before the call, one audit trail, routing as a cost lever. The interview question stays the same: how do you know the cheap route did not quietly lower quality? Routing without an eval gate on your own tasks is a cost cut with an unknown bill in accuracy.",
-      "try": "Use lab7_optimise.py in projects/ai-foundations to send the same 20 tasks to a small and a large model, score both with lab5_evals.py, and write the routing rule you would trust: which tasks go small, and the quality drop at which you would stop.",
-      "url": "https://www.aboutamazon.com/news/aws/amazon-bedrock-gateway-smart-routing-reduced-ai-costs",
-      "source": "About Amazon",
-      "mid": "a06",
-      "sec": "A6.6"
-    },
-    {
-      "title": "Bedrock Guardrails checks the whole session, not just the last message (gated preview)",
-      "summary": "On 30 November 2026 AWS opened a gated preview of stateful guardrails in Amazon Bedrock Guardrails, for allowlisted customers in US East (N. Virginia) and US West (Oregon). Requests are checked against the system prompt and the session history, and a Stateful Prompt attack check looks for attacks spread across several turns while aiming for fewer false positives.",
-      "why": "Many prompt injections are split across turns or arrive through a tool result several steps earlier, so a filter that sees one message at a time misses them. For agent pipelines over your own data, this is the input layer of A6.11's guardrails in layers. It does not replace narrow tools and approvals: a guard that reads more context still has a miss rate, and you need to measure it.",
-      "try": "Add three multi-turn injection cases to the red-team set used by lab11_eval.py in projects/ai-foundations (the harmful request split over two or three turns) and check whether your agent's per-message guard catches them.",
-      "url": "https://aws-news.com/article/2026-11-30-amazon-bedrock-guardrails-announces-stateful-guardrails-in-gated-preview",
-      "source": "AWS What's New (via aws-news.com)",
-      "mid": "a06",
-      "sec": "A6.11"
-    },
-    {
-      "title": "Claude Managed Agents on Amazon Bedrock (beta), and a Terraform provider for agents",
-      "summary": "On 1 December 2026 Anthropic launched Claude Managed Agents in beta on Amazon Bedrock: AWS operates it and bills the usage, and AWS IAM controls access, with tools and code staying in the customer's account. On 3 December Anthropic released a Terraform provider in beta (source anthropics/anthropic) that manages workspaces, service accounts and federation rules, and Managed Agents resources such as agents, environments, vaults and skills.",
-      "why": "Agents become infrastructure you review in a pull request: the agent's model, tools, skills and secrets are declared, versioned and rolled back like any other resource. For a data platform team this is the golden-path question from O2: the template that gives every team the same safe agent setup.",
-      "try": "Write the on-call agent from lab10_oncall.py in projects/ai-foundations as a short declaration (model, tools, budget, approval rule) in a text file, then list which line you would require a second reviewer for.",
-      "url": "https://platform.claude.com/docs/en/release-notes/overview",
-      "source": "Claude Platform release notes",
-      "mid": "a03",
-      "sec": "A3.1"
-    },
-    {
-      "title": "AWS IAM for agents: each agent and sub-agent gets its own identity (preview)",
-      "summary": "AWS IAM for agents, in preview since re:Invent, issues each workload, including agents and sub-agents, its own SPIFFE-compliant identity at runtime, only after the workload proves what it is, with short-lived credentials that renew through periodic attestation. Existing IAM roles, policies and SCPs can be scoped to one workload identity, and every action is traceable in CloudTrail. It reaches Snowflake and Databricks through a Credential Broker and AWS MCP servers through Enterprise-Managed Authorization.",
-      "why": "An agent that runs SQL under a shared service account makes the audit trail useless: you cannot tell which agent, or which sub-agent, dropped the table. Per-agent identity lets you grant a reader agent SELECT and nothing else, and answer the governance question from O3 of who did what.",
-      "try": "In lab9_mcp_server.py in projects/ai-foundations, add an agent id to each log line and refuse run_sql for any id not on a two-entry allowlist. Then call it from lab9_client.py with an allowed and an unknown id.",
-      "url": "https://aws.amazon.com/iam/agents/",
-      "source": "AWS",
-      "mid": "o03",
-      "sec": "O3.3"
-    },
-    {
-      "title": "SageMaker AI optimizer: an agent that writes your eval criteria, then the leaderboard",
-      "summary": "Amazon SageMaker AI added an agent-guided optimizer in the re:Invent week. You describe the use case and share examples or production traces; the agent drafts criteria for quality, latency and cost, builds an evaluation set, and you set each threshold. It ranks candidate models, including the one you use today, on a leaderboard, tries the cheapest fix first (a better prompt, then retrieval, then fine-tuning), can shadow-test a winner on a copy of live traffic and then scores a sample of production traffic. Everything it does is saved as code in your Git repo; it is in US East (N. Virginia) and US West (Oregon).",
-      "why": "The order of fixes is the one A6.10 teaches: prompt, then retrieval, then fine-tuning. The risk is in step one: if the agent writes the criteria and the test set, a person still has to check they measure what the business needs. An eval nobody owns tends to drift towards what is easy to score.",
-      "try": "Run lab5_evals.py in projects/ai-foundations, then write three pass thresholds yourself (quality, p95 latency, cost per task) before looking at the scores, and note which candidate would have shipped under each.",
-      "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-ai-optimizer.html",
-      "source": "AWS documentation",
-      "mid": "a06",
-      "sec": "A6.10"
-    }
-  ]
+ "updated": "2026-12-09",
+ "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
+ "items": [
+  {
+   "title": "Databricks streaming_batch_id(): exact counts and dedup per micro-batch without foreachBatch (GA)",
+   "summary": "On 7 December 2026 Databricks made streaming_batch_id() generally available (Runtime 19 and above). It returns the current micro-batch number, starting at 0, so a streaming query can run exact count distinct, dropDuplicates, sorting and window functions inside each micro-batch with no state kept between batches. A retried batch keeps its number; a checkpoint reset starts again at 0, so the number is not unique over a table's life. It does not work in real-time mode, cannot be the key of a stateful operator, and must be called again after a union or a stream-stream join.",
+   "why": "Per-batch logic used to mean foreachBatch (Python or Scala only, harder to test) or state that grows. This is a stateless third option, but it answers a different question: duplicates within one batch, not across batches. In an interview, say which of the two the business needs before picking it, and that cross-batch dedup still needs a watermark or an idempotent MERGE.",
+   "try": "In module 5's streaming lab, send the same event twice in one micro-batch and then once more in a later batch. Dedup per batch and count what reaches the sink, then compare with the lab's exactly-once write keyed on the event id.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#run-per-micro-batch-operations-with-streaming_batch_id-ga",
+   "source": "Databricks release notes",
+   "mid": "s05",
+   "sec": "5.4"
+  },
+  {
+   "title": "Databricks Zerobus Ingest speaks the Kafka producer protocol (GA)",
+   "summary": "On 3 December 2026 Databricks made the Kafka-compatible producer APIs for Zerobus Ingest (part of Lakeflow Connect) generally available. Any Apache Kafka producer client can now write records straight into Unity Catalog Delta tables, with no Kafka cluster in between. The release note states no limits; check the linked documentation before sizing anything on it.",
+   "why": "It removes a broker from the simplest path (app to table), but it is a producer endpoint, not Kafka: the note says nothing about consumer groups, replay by offset or other subscribers. If two more teams need the same events, or you must replay a week after a bug, you still want a log. A good pick-and-defend answer names what you give up.",
+   "try": "In the design simulator, open the Kafka partitions challenge and remove the topic so the producers write straight to the lake. Run it, then add a second consumer and a replay, and note what no longer works.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#kafka-compatible-apis-for-zerobus-ingest-are-now-generally-available",
+   "source": "Databricks release notes",
+   "mid": "s05",
+   "sec": "5.7"
+  },
+  {
+   "title": "Lakeflow pipelines: set a target freshness and let the pipeline choose how often to refresh (Beta)",
+   "summary": "On 3 December 2026 Databricks added target freshness for continuous Lakeflow pipelines in Beta. You state how far behind its sources a streaming table, materialized view, flow or sink may be, from 1 second to 30 minutes, and each flow refreshes only as often as that needs, so compute can scale down between refreshes. It needs serverless compute, Unity Catalog, Runtime 17.3 LTS or above and a preview turned on by an admin. Targets are best effort, are ignored in triggered mode, and there is no built-in alert when one is missed.",
+   "why": "This is the lag-versus-cost dial stated as a requirement instead of a trigger interval, the same idea as Snowflake's TARGET_LAG on dynamic tables. Staff answers start from the freshness the business needs and work back to cost. Because the target is best effort with no alert, you still own the freshness SLO and its monitoring.",
+   "try": "In module 8's lab, write down the freshness each table really needs (seconds, minutes, a day), then say for each whether you would pay for continuous refresh. Explain the choice out loud in two sentences per table.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#set-a-target-freshness-in-lakeflow-pipelines-beta",
+   "source": "Databricks release notes",
+   "mid": "s08",
+   "sec": "8.3"
+  },
+  {
+   "title": "Snowflake dynamic tables: faster SCD Type 2 with top-level LEAD and LAG",
+   "summary": "On 4 December 2026 Snowflake said incremental refresh of dynamic tables now reuses stored values for supported definitions that use a top-level LEAD or LAG window function, which cuts the work of each refresh. Snowflake names slowly changing dimension Type 2 pipelines (history of customers, products and similar records) as the case that benefits. The note gives no numbers and does not list which definitions qualify; the refresh optimization page in the documentation does.",
+   "why": "The usual SCD2 pattern computes valid_to as the LEAD of the next change. Until now a window function often pushed a dynamic table toward recomputing far more than the rows that changed. If your definition qualifies, a declarative SCD2 table becomes a fair alternative to a hand-written MERGE; if it does not, you pay for a full refresh without noticing.",
+   "try": "In Modelling 1 (M1.5), build the SCD2 dimension with valid_to from LEAD over each key. Then add one late change for one customer and list exactly which rows must be rewritten. That short list is what an incremental refresh should touch.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag",
+   "source": "Snowflake release notes",
+   "mid": "s08",
+   "sec": "8.4"
+  },
+  {
+   "title": "Databricks: attribute-based row filters and column masks now apply to views (GA)",
+   "summary": "On 8 December 2026 Databricks made ABAC on views generally available (Runtime 19 or above). Unity Catalog policies driven by governed tags can now filter rows and mask columns on views as well as tables. It is on by default for most workspaces; elsewhere an admin enables it, together with a second preview that makes CREATE OR REPLACE VIEW keep a view's grants, tags and comments.",
+   "why": "Views are how most consumers reach data, and a view over a masked table was a common place for a policy gap or a duplicated rule. One tag-driven policy that covers tables and views is the scalable model from O3.3. The detail to remember is operational: replacing a view could drop its tags, and with them the policy, unless the keep-tags behaviour is on.",
+   "try": "In Org 3's lab, put the masking rule on a tag instead of on one table, then add a view over that table and check that an analyst role still sees the masked value through the view.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available",
+   "source": "Databricks release notes",
+   "mid": "o03",
+   "sec": "O3.3"
+  },
+  {
+   "title": "Snowflake's managed MCP server moves long agent calls to the background after about 45 seconds",
+   "summary": "On 8 December 2026 Snowflake changed its managed MCP server: a CORTEX_AGENT_RUN or CODING_AGENT tool call made without the background option is moved to the background when it runs for around 45 seconds. The caller gets a handle, polls it with ASYNC_AGENT_RUN_STATUS and reads the answer with AGENT_RUN_RESULT. Snowflake's reason is that many MCP clients give up on a tool call after a fixed time. Passing background=true still returns a handle at once.",
+   "why": "A tool that can outlive the client's timeout needs the pattern from A3.1: start, return a handle, poll, fetch the result. This change makes that the default, so a client written for a direct answer must now also handle a handle. It is the same contract as any async job API, and it needs the same care about retries so one question does not start two runs.",
+   "try": "In Lab 9 (the MCP server for your lakehouse), make one tool sleep for 60 seconds. Change it to return a run id at once, add a status tool and a result tool, and check that calling start twice with the same request id starts only one run.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-08-mcp-agent-tool-wait",
+   "source": "Snowflake release notes",
+   "mid": "a03",
+   "sec": "A3.4"
+  }
+ ]
 }
