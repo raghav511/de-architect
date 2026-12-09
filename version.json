@@ -1,7 +1,7 @@
 {
-  "version": "1.50.13",
-  "date": "2026-12-07",
+  "version": "1.50.14",
+  "date": "2026-12-09",
   "notes": [
-    "Reel review: type hint reels now warn that the type Any switches checking off, the design-round opener is fuller, and 11 quick checks no longer give the answer away by length."
+    "What is new: 6 items on Databricks streaming and pipelines, Snowflake dynamic tables, access policies on views and long agent calls over MCP."
   ]
 }
