@@ -290,7 +290,7 @@
       }
      },
      {
-      "say": "Backoff alone still lines clients up. So add jitter, a random extra wait. Client one waits two point three seconds, client two waits one point seven. Now the thousand retries spread across a window instead of landing together.",
+      "say": "Backoff alone still lines clients up. So add jitter: pick a random wait between zero and the backoff. Client one waits two point three seconds, client two waits one point seven. Now the thousand retries spread across a window instead of landing together.",
       "show": {
        "t": "scene",
        "title": "Add *jitter*",
@@ -367,7 +367,7 @@
       }
      },
      {
-      "say": "Cap the attempts, say five, then raise the last error. Retry only transient types like connection and timeout errors.",
+      "say": "Cap the attempts, say five, and cap each wait, say thirty seconds. Then raise the last error. Retry only transient types like connection and timeout errors.",
       "show": {
        "t": "code",
        "title": "The shape of it",
@@ -378,9 +378,9 @@
     "check": {
      "q": "Why add jitter on top of exponential backoff?",
      "opts": [
-      "So the waits are longer",
+      "So every client waits much longer on each new round",
       "So clients do not all retry at the same moment",
-      "So errors are logged"
+      "So failed calls are written to the error log"
      ],
      "ans": 1,
      "why": "Without randomness, clients that failed together still retry together on every round. Jitter spreads them out."
@@ -403,7 +403,7 @@
       }
      },
      {
-      "say": "A KeyError is a bug. Retrying it five times just delays the crash by thirty seconds and hides the cause. So catch only a named tuple, like connection error and timeout error. Anything else propagates at once.",
+      "say": "A KeyError is a bug. Retrying it five times just delays the crash by fifteen seconds and hides the cause. So catch only a named tuple, like connection error and timeout error. Anything else propagates at once.",
       "show": {
        "t": "scene",
        "title": "Catch a *named* list",
@@ -544,8 +544,8 @@
      "q": "A payment call times out. What must be true before you retry it?",
      "opts": [
       "The call is idempotent or carries a unique key",
-      "The wait is exactly one second",
-      "You catch every exception"
+      "The wait before the retry is exactly one second",
+      "The retry loop catches every kind of exception"
      ],
      "ans": 0,
      "why": "A timeout does not tell you the work failed. Without idempotency, a retry may repeat a side effect like a charge."
@@ -561,7 +561,7 @@
     "level": "Architect",
     "beats": [
      {
-      "say": "Three services call each other, and each retries three times. How many requests hit the database?",
+      "say": "Three services call each other in a chain, and each makes up to three attempts. How many requests can hit the database?",
       "show": {
        "t": "scene",
        "title": "Retries *multiply*",
@@ -638,7 +638,7 @@
       }
      },
      {
-      "say": "Up to twenty seven, from one user click. Retries multiply across layers, and they hit a database that is already struggling. Retry at one layer only, usually the layer closest to the failing call.",
+      "say": "Up to twenty seven, from one user click: three times three times three. Retries multiply across layers, and they hit a database that is already struggling. Retry at one layer only, usually the layer closest to the failing call.",
       "show": {
        "t": "bars",
        "title": "Requests per click",
@@ -709,9 +709,9 @@
     "check": {
      "q": "A dependency is down for two hours. What is the best design?",
      "opts": [
-      "Retry in each service up to ten times",
+      "Retry inside every service, ten times each, with backoff",
       "Queue the work with a dead letter queue and replay later",
-      "Remove the timeout"
+      "Remove the timeouts so calls wait until it is back up"
      ],
      "ans": 1,
      "why": "In-process retries cannot outlast a long outage and add load. A queue holds the work durably, and a dead letter queue lets you replay it once the dependency recovers."
@@ -1575,9 +1575,9 @@
     "check": {
      "q": "What does a log message give you that print does not?",
      "opts": [
-      "Faster output",
+      "Faster output, because it skips the screen entirely",
       "A timestamp, a severity level and the source",
-      "Automatic encryption"
+      "Automatic encryption of every message"
      ],
      "ans": 1,
      "why": "Logging attaches time, level and source to every message, and lets operators control detail without editing code."
@@ -1758,7 +1758,7 @@
       }
      },
      {
-      "say": "Pass values as arguments, not inside an f string. Logging only builds the text if the message passes the level check, so a million skipped debug calls cost almost nothing.",
+      "say": "Pass values as arguments, not inside an f string. Logging only builds the text if the message passes the level check, so a million skipped debug calls cost almost nothing. The arguments themselves are still computed, so guard a slow one with is enabled for.",
       "show": {
        "t": "points",
        "title": "Lazy formatting",
@@ -1775,8 +1775,8 @@
      "q": "Why pass values as arguments instead of using an f string in a log call?",
      "opts": [
       "The text is built only if the message passes the level check",
-      "It makes the log line colored",
-      "It stops the traceback being printed"
+      "The values are written to the log in a safer, encrypted form",
+      "The traceback is left out, which keeps the line short"
      ],
      "ans": 0,
      "why": "Arguments are formatted lazily, so skipped messages cost almost nothing."
@@ -1968,7 +1968,7 @@
     "check": {
      "q": "You catch an exception in a pipeline step and want the full traceback in the logs. What do you call inside the except block?",
      "opts": [
-      "log.info with the error text",
+      "log.info with the error",
       "log.exception",
       "print the error"
      ],
@@ -2169,9 +2169,9 @@
     "check": {
      "q": "You need an alert when rows loaded per hour drops sharply. What is the best fit?",
      "opts": [
-      "Log each row and count lines by hand",
+      "Log every row and count the lines in a nightly log search",
       "Emit a metric and alert on it, keeping logs for the cause",
-      "Raise the log level to debug"
+      "Raise the log level to debug and watch the output"
      ],
      "ans": 1,
      "why": "Metrics are cheap and fast to query for alerting. Logs then explain why it happened."
@@ -2335,9 +2335,9 @@
     "check": {
      "q": "What does the word assert mean in a pytest test?",
      "opts": [
-      "Run this file twice",
+      "Run this file twice, and compare the two results carefully",
       "Claim that something is true, and fail loudly if it is not",
-      "Skip this check for now"
+      "Skip this check for now, and report it later as a pass"
      ],
      "ans": 1,
      "why": "An assert states a claim. If the claim is false, pytest reports the failure and shows which check broke."
@@ -2525,7 +2525,7 @@
      "opts": [
       "Write one test with a loop that stops at the first failure",
       "Use parametrize so each input is its own named test result",
-      "Copy the test three times"
+      "Copy the test three times and change the string in each"
      ],
      "ans": 1,
      "why": "Parametrize gives one test body and a separate pass or fail for each input, so you see exactly which input broke."
@@ -2649,9 +2649,9 @@
     "check": {
      "q": "A test passes alone but fails when the whole suite runs. What is the most likely cause?",
      "opts": [
-      "pytest is too slow",
-      "Shared state, such as a changed environment variable or file, leaking between tests",
-      "The assert keyword is broken"
+      "pytest runs the tests too slowly once the suite holds many hundreds",
+      "Shared state, such as an environment variable, leaks between tests",
+      "The assert keyword behaves differently when a whole suite runs"
      ],
      "ans": 1,
      "why": "Tests that share state depend on run order. tmp_path and monkeypatch give each test its own clean, restored setup."
@@ -2778,9 +2778,9 @@
     "check": {
      "q": "Your pipeline's SQL transforms are heavily mocked and all tests pass, but a join duplicates rows in production. What is the best fix?",
      "opts": [
-      "Add more mocks of the database",
-      "Run the SQL in an integration test against real DuckDB and add a data quality check for duplicate keys",
-      "Delete the unit tests"
+      "Add more mocks, so that every database call has a canned reply",
+      "Run the SQL against real DuckDB and add a check for duplicate keys",
+      "Delete the unit tests, since they failed to catch the duplicate rows"
      ],
      "ans": 1,
      "why": "Mocks cannot show how real SQL behaves. A real local engine tests the join, and a data quality check catches duplicates on actual tables."
@@ -3504,9 +3504,9 @@
     "check": {
      "q": "What is the main promise of a with block?",
      "opts": [
-      "Your code runs faster",
+      "Your code runs faster inside it",
       "Cleanup runs even if the body fails",
-      "Errors are never raised"
+      "Errors in the body are never raised"
      ],
      "ans": 1,
      "why": "With guarantees the teardown step, such as closing a file or releasing a lock, whether the body succeeds or fails. It does not speed things up or hide errors."
@@ -3637,8 +3637,8 @@
      "q": "In a class based context manager, what does exit receive when the body finishes without error?",
      "opts": [
       "Three None values",
-      "A True flag",
-      "The return value of the body"
+      "A single True flag",
+      "The body's result"
      ],
      "ans": 0,
      "why": "Exit gets exc_type, exc and tb. On a clean exit all three are None, which is how a transaction knows to commit."
@@ -3878,9 +3878,9 @@
     "check": {
      "q": "A transaction block uploads a file to cloud storage, then the database commit fails and rolls back. What is true?",
      "opts": [
-      "The upload is undone automatically",
+      "The upload is undone by the rollback, just as the rows are",
       "The upload stays, so do it after commit or make it idempotent",
-      "The upload never ran"
+      "The upload never ran at all, because the block failed before it"
      ],
      "ans": 1,
      "why": "Rollback only covers the database. External side effects remain, so order them after commit or design them to be safely repeated."
