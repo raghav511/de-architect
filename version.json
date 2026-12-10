@@ -1,7 +1,7 @@
 {
-  "version": "1.50.16",
+  "version": "1.50.17",
   "date": "2026-12-11",
   "notes": [
-    "What is new: 6 items on Databricks (an SQS streaming source, cost per query), BigQuery stream-to-table joins, Snowflake tag-based policies, and Claude async tools and batch tracing."
+    "Reel review: process pools now say that Linux starts workers cleanly since Python 3.14, so the main guard matters everywhere; a killed worker breaks the whole pool; the free-threaded build is supported but not the default; lock files with hashes; 12 quick checks evened out."
   ]
 }

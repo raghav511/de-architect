@@ -408,7 +408,7 @@
     "level": "Inside and caveats",
     "beats": [
      {
-      "say": "Your pool code works on Linux, then hangs or crashes on a Mac. Why?",
+      "say": "Your pool code worked on Linux for years, then hangs on a Mac, or after a Python upgrade. Why?",
       "show": {
        "t": "big",
        "text": "Works on Linux. Breaks on macOS.",
@@ -416,12 +416,12 @@
       }
      },
      {
-      "say": "On macOS and Windows, workers start by spawn. A fresh interpreter imports your script from the top. Without the main guard, each worker would try to start more workers, and everything blows up. So wrap the launch in if name equals main.",
+      "say": "On macOS and Windows, workers start by spawn: a fresh interpreter imports your script from the top. Since Python three fourteen, Linux starts workers from a clean server process too, instead of forking a copy. Without the main guard, each worker would try to start more workers, and everything blows up. So wrap the launch in if name equals main.",
       "show": {
        "t": "code",
        "title": "The main guard",
        "text": "if __name__ == \"__main__\":\n    with ProcessPoolExecutor() as pool:\n        parts = list(pool.map(parse_file, paths))",
-       "note": "Spawned workers re-import this file"
+       "note": "Spawn and forkserver workers import this file again"
       }
      },
      {
@@ -460,9 +460,9 @@
     "check": {
      "q": "Your pool task takes five milliseconds and you submit a million of them one by one. What is the likely result?",
      "opts": [
-      "Near-perfect speedup on all cores",
+      "Near-perfect speedup, since each task gets its own free core",
       "Slower than a plain loop, because pickling and messaging dominate",
-      "It fails because of the GIL"
+      "It fails, because the GIL blocks a million separate tasks"
      ],
      "ans": 1,
      "why": "Each task pays for pickling and inter-process messaging. When the work per task is tiny, that overhead exceeds the work. Batch tasks into larger chunks."
@@ -786,10 +786,10 @@
     "check": {
      "q": "In the food court analogy, what does a future correspond to?",
      "opts": [
-      "The cook",
+      "The cook, who does the work in the kitchen",
       "The buzzer, a promise of a result later",
-      "The kitchen",
-      "The queue of waiting customers"
+      "The kitchen, where a fixed crew of cooks works",
+      "The queue of customers waiting to order"
      ],
      "ans": 1,
      "why": "A future is a placeholder you hold while the work happens elsewhere. It later holds a result or an error, just like a buzzer leads to your meal."
@@ -967,10 +967,10 @@
     "check": {
      "q": "You want to log each failed URL and keep going while others finish. What fits best?",
      "opts": [
-      "pool.map and one try around the loop",
+      "pool.map with one try block around the whole loop",
       "submit with as_completed and try around each result call",
-      "A single thread in a for loop",
-      "ProcessPoolExecutor with map"
+      "A single thread in a for loop with a try inside it",
+      "ProcessPoolExecutor with map and a larger chunk size"
      ],
      "ans": 1,
      "why": "With submit and as_completed you handle each future when it finishes, and a try around result lets one failure be logged without stopping the others."
@@ -1087,7 +1087,7 @@
       }
      },
      {
-      "say": "Threads cannot stop a running job. Cancel only works on jobs still waiting in the queue. And processes need arguments and results that can be pickled, meaning turned into bytes, which costs time.",
+      "say": "Threads cannot stop a running job. Cancel only works on jobs still waiting in the queue. And processes need arguments and results that can be pickled, meaning turned into bytes, which costs time. And if a worker process is killed, say for running out of memory, every pending future fails with a broken pool error.",
       "show": {
        "t": "points",
        "title": "Limits",
@@ -1095,7 +1095,8 @@
         "Cancel works only on queued jobs",
         "Running threads cannot be killed",
         "Process pools need picklable inputs and outputs",
-        "Pickling costs time"
+        "Pickling costs time",
+        "A killed worker process breaks the whole pool"
        ]
       }
      }
@@ -1103,10 +1104,10 @@
     "check": {
      "q": "You submit 50 jobs and never call result on the futures. One job raises an error. What happens?",
      "opts": [
-      "The program crashes immediately",
+      "The program crashes at once with that error's traceback",
       "The error is stored in the future and goes unnoticed",
-      "The pool retries the job automatically",
-      "All other jobs are cancelled"
+      "The pool retries the job until it finally succeeds",
+      "All the other jobs are cancelled and the pool closes"
      ],
      "ans": 1,
      "why": "The exception lives inside the future until result or exception is called. Ignoring the futures means silent failure."
@@ -1264,10 +1265,10 @@
     "check": {
      "q": "You must make 20,000 small HTTP calls and later scale across several machines with retries. What is the best choice?",
      "opts": [
-      "ThreadPoolExecutor with 2,000 workers",
-      "ProcessPoolExecutor with map",
-      "asyncio for the calls, and a task queue or distributed framework to spread them",
-      "A single sequential loop"
+      "ThreadPoolExecutor with 2,000 workers and a retry loop",
+      "ProcessPoolExecutor with map and one worker per core",
+      "asyncio for the calls, plus a task queue to spread and retry them",
+      "A single sequential loop that sleeps between failures"
      ],
      "ans": 2,
      "why": "Asyncio handles huge counts of waiting I/O cheaply, and an executor cannot span machines or provide retries, so a queue or distributed framework fits the scale-out need."
@@ -1596,7 +1597,7 @@
      "q": "Eight files each need ten seconds of pure CPU parsing, and you have eight cores. Which approach gets close to ten seconds in total?",
      "opts": [
       "Asyncio with eight tasks",
-      "Eight processes",
+      "Eight processes, one per core",
       "One thread per file in plain Python"
      ],
      "ans": 1,
@@ -1620,7 +1621,7 @@
       }
      },
      {
-      "say": "The global interpreter lock lets only one thread run Python code at a time. Threads still help with waiting, because a thread releases the lock while it waits on the network. For computing, it just adds switching overhead. Use processes, each with its own lock.",
+      "say": "In standard Python, the global interpreter lock lets only one thread run Python code at a time. Threads still help with waiting, because a thread releases the lock while it waits on the network. For computing, it just adds switching overhead. Use processes, each with its own lock. A free-threaded build without the lock is supported since three fourteen, but it is not the default.",
       "show": {
        "t": "scene",
        "title": "The *lock* in Python",
@@ -1706,7 +1707,7 @@
       }
      },
      {
-      "say": "And more concurrency is not always better. Fire a thousand requests at once and the server answers with rate limit errors. Cap the number in flight, and retry with backoff.",
+      "say": "More is not always better. A thousand requests at once earn rate limit errors. Cap the number in flight, and retry with backoff.",
       "show": {
        "t": "flow",
        "title": "Bound the fan out",
@@ -1727,9 +1728,9 @@
     "check": {
      "q": "An asyncio crawler stalls completely whenever one task parses a large file with a normal blocking function. Why?",
      "opts": [
-      "Asyncio tasks each use their own process",
+      "Each asyncio task runs in its own process and they collide",
       "The blocking call holds the single thread running every task",
-      "The network connections were closed"
+      "The network connections were closed by the remote server"
      ],
      "ans": 1,
      "why": "Asyncio runs all tasks on one thread, so a call that never yields stops the event loop until it finishes."
@@ -1806,9 +1807,9 @@
     "check": {
      "q": "A nightly job joins and aggregates 40 GB of Parquet on one large machine and is slow. What is the best first move?",
      "opts": [
-      "Wrap the Python loop in a thread pool",
+      "Wrap the Python loop in a thread pool with forty workers",
       "Measure, then use a parallel engine such as DuckDB or Polars",
-      "Move straight to a Spark cluster"
+      "Move the job straight to a Spark cluster of ten machines"
      ],
      "ans": 1,
      "why": "The work is computing, so threads will not help. A parallel engine uses all cores with no concurrency code, and a cluster is justified only after measuring a real limit."

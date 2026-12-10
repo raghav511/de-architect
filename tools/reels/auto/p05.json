@@ -2974,8 +2974,8 @@
      "q": "In the kitchen analogy, what does pinning dependencies protect you from?",
      "opts": [
       "A new release of a library changing behaviour unexpectedly",
-      "Someone reading your password",
-      "Your laptop running out of disk space"
+      "Someone reading your password out of the code repository",
+      "Two projects on one machine needing different versions"
      ],
      "ans": 0,
      "why": "Pinning fixes exact versions, like an exact brand on the recipe, so a new release cannot silently change a working job."
@@ -3007,7 +3007,7 @@
       }
      },
      {
-      "say": "Second, lay out the project. A source folder holds the package, a tests folder holds the tests, and pyproject dot toml lists name, version and dependencies. Third, pin versions in a lock file, so version two point one stays two point one, even after two point two ships.",
+      "say": "Second, lay out the project. A source folder holds the package, a tests folder holds the tests, and pyproject dot toml lists name, version and dependencies. Third, pin versions in a lock file with hashes, so version two point one stays two point one, even after two point two ships.",
       "show": {
        "t": "scene",
        "title": "A *predictable* layout",
@@ -3151,9 +3151,9 @@
     "check": {
      "q": "Why does the job read WAREHOUSE_URL from the environment?",
      "opts": [
-      "It makes Python run faster",
+      "It makes Python start faster because nothing is read from disk",
       "The same code can run in dev, test and prod with different values",
-      "It removes the need for a virtual environment"
+      "It removes the need for a virtual environment or a lock file"
      ],
      "ans": 1,
      "why": "Config outside the code lets one unchanged build target different systems just by setting different values."
@@ -3275,9 +3275,9 @@
     "check": {
      "q": "A required variable is missing in production. Which approach is safest?",
      "opts": [
-      "os.environ.get with a default pointing at dev",
+      "os.environ.get with a default that points at the dev database",
       "os.environ with square brackets, so the job fails at startup",
-      "Catch the error and carry on with an empty string"
+      "Catch the error and carry on with an empty string as the value"
      ],
      "ans": 1,
      "why": "Failing fast with a KeyError stops the job before it does any damage, whereas a silent default can write to the wrong place."
@@ -3383,9 +3383,9 @@
     "check": {
      "q": "When is a secrets manager worth its extra dependency over plain environment variables?",
      "opts": [
-      "Never, environment variables are always better",
-      "When you need auditing, rotation without redeploys, and many jobs sharing credentials",
-      "Only when the project has fewer than three settings"
+      "Never: environment variables are simpler and just as safe at any size",
+      "When many jobs share credentials that need auditing and rotation",
+      "Only when a project has fewer than three settings to manage"
      ],
      "ans": 1,
      "why": "Auditing, short-lived credentials and easy rotation matter as jobs and people multiply; for a few settings the extra moving part is not worth it."
