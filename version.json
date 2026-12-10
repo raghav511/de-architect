@@ -1,7 +1,7 @@
 {
-  "version": "1.50.15",
-  "date": "2026-12-09",
+  "version": "1.50.16",
+  "date": "2026-12-11",
   "notes": [
-    "Reel review: retries now show the arithmetic (three attempts in three layers is 27 requests), random waits between zero and the backoff with a cap, and a note that log arguments are still computed; 13 quick checks evened out."
+    "What is new: 6 items on Databricks (an SQS streaming source, cost per query), BigQuery stream-to-table joins, Snowflake tag-based policies, and Claude async tools and batch tracing."
   ]
 }
