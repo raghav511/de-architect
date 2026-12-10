@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-11",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Databricks streaming_batch_id(): exact counts and dedup per micro-batch without foreachBatch (GA)",
-   "summary": "On 7 December 2026 Databricks made streaming_batch_id() generally available (Runtime 19 and above). It returns the current micro-batch number, starting at 0, so a streaming query can run exact count distinct, dropDuplicates, sorting and window functions inside each micro-batch with no state kept between batches. A retried batch keeps its number; a checkpoint reset starts again at 0, so the number is not unique over a table's life. It does not work in real-time mode, cannot be the key of a stateful operator, and must be called again after a union or a stream-stream join.",
-   "why": "Per-batch logic used to mean foreachBatch (Python or Scala only, harder to test) or state that grows. This is a stateless third option, but it answers a different question: duplicates within one batch, not across batches. In an interview, say which of the two the business needs before picking it, and that cross-batch dedup still needs a watermark or an idempotent MERGE.",
-   "try": "In module 5's streaming lab, send the same event twice in one micro-batch and then once more in a later batch. Dedup per batch and count what reaches the sink, then compare with the lab's exactly-once write keyed on the event id.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#run-per-micro-batch-operations-with-streaming_batch_id-ga",
+   "title": "Databricks can read Amazon SQS as a streaming source",
+   "summary": "On 10 December 2026 Databricks documented an SQS source for Structured Streaming (Runtime 19, from the 24 August 2026 update): spark.readStream.format(\"sqs\") or the read_sqs SQL function inside a streaming table. Each message becomes one row. The connector saves messages to the stream's checkpoint first and only then deletes them from the queue, and drops redeliveries with the same message id for 14 days by default. Row order is not guaranteed even on a FIFO queue, the stream will not start with Spark speculative execution on, and each consuming application needs its own queue. The release note gives no GA or preview label.",
+   "why": "A queue is not a log: once the stream deletes a message nobody can replay it, so the checkpoint becomes the only copy until the sink has it. The page never says exactly-once; it says redeliveries are removed by message id for a window. Two different messages carrying the same business event still need a key from the payload and an idempotent write, which is the answer an interviewer wants when they ask what the source guarantees.",
+   "try": "In module 5's streaming lab, crash the consumer after it reads a batch and before the write, then restart. Count what reaches the sink with dedup on the message id only, then with the lab's exactly-once write keyed on the event id, and send one event twice under two message ids.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#read-messages-from-amazon-sqs",
    "source": "Databricks release notes",
    "mid": "s05",
-   "sec": "5.4"
+   "sec": "5.3"
   },
   {
-   "title": "Databricks Zerobus Ingest speaks the Kafka producer protocol (GA)",
-   "summary": "On 3 December 2026 Databricks made the Kafka-compatible producer APIs for Zerobus Ingest (part of Lakeflow Connect) generally available. Any Apache Kafka producer client can now write records straight into Unity Catalog Delta tables, with no Kafka cluster in between. The release note states no limits; check the linked documentation before sizing anything on it.",
-   "why": "It removes a broker from the simplest path (app to table), but it is a producer endpoint, not Kafka: the note says nothing about consumer groups, replay by offset or other subscribers. If two more teams need the same events, or you must replay a week after a bug, you still want a log. A good pick-and-defend answer names what you give up.",
-   "try": "In the design simulator, open the Kafka partitions challenge and remove the topic so the producers write straight to the lake. Run it, then add a second consumer and a replay, and note what no longer works.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#kafka-compatible-apis-for-zerobus-ingest-are-now-generally-available",
-   "source": "Databricks release notes",
+   "title": "BigQuery continuous queries can join a stream to a dimension table (Preview)",
+   "summary": "On 9 December 2026 BigQuery added stream-to-table joins in continuous queries, in Preview. The dimension table is wrapped in SNAPSHOT(TABLE t, max_staleness => INTERVAL ...), with a minimum of 5 minutes; BigQuery reloads the snapshot in the background and holds incoming events if a reload runs late. Only INNER and LEFT OUTER joins with the stream on the left are allowed. The table side must be a standard or managed Iceberg table (no views or materialized views), a change to the dimension affects only later events, and dropping a column the query uses cancels it. Snapshot scans use slots from the continuous reservation.",
+   "why": "This is the lookup-join trade-off with a name on the dial: max_staleness says how old the dimension may be, and the cost is slots for each reload or events waiting behind one. Rows already joined are never corrected, so a late change to a dimension gives a different answer than a nightly batch join. Say that out loud before promising that the streaming and batch numbers will match.",
+   "try": "In module 5's streaming lab, enrich events from a small lookup that you reload every N events. Change one lookup row mid-stream and count how many events got the old value at N = 1, 10 and 100; that count is what a staleness setting buys and costs.",
+   "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+   "source": "BigQuery release notes",
    "mid": "s05",
    "sec": "5.7"
   },
   {
-   "title": "Lakeflow pipelines: set a target freshness and let the pipeline choose how often to refresh (Beta)",
-   "summary": "On 3 December 2026 Databricks added target freshness for continuous Lakeflow pipelines in Beta. You state how far behind its sources a streaming table, materialized view, flow or sink may be, from 1 second to 30 minutes, and each flow refreshes only as often as that needs, so compute can scale down between refreshes. It needs serverless compute, Unity Catalog, Runtime 17.3 LTS or above and a preview turned on by an admin. Targets are best effort, are ignored in triggered mode, and there is no built-in alert when one is missed.",
-   "why": "This is the lag-versus-cost dial stated as a requirement instead of a trigger interval, the same idea as Snowflake's TARGET_LAG on dynamic tables. Staff answers start from the freshness the business needs and work back to cost. Because the target is best effort with no alert, you still own the freshness SLO and its monitoring.",
-   "try": "In module 8's lab, write down the freshness each table really needs (seconds, minutes, a day), then say for each whether you would pay for continuous refresh. Explain the choice out loud in two sentences per table.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#set-a-target-freshness-in-lakeflow-pipelines-beta",
+   "title": "Databricks estimates what each SQL warehouse query cost (Beta)",
+   "summary": "On 8 December 2026 Databricks put the system table system.billing.attributed_cost in Beta. Each row is one SQL warehouse query with estimated DBUs and list-price cost, who ran it, its query tags and its source (job, dashboard, alert, notebook, Genie space). A warehouse's usage in each billing period is split across the queries that ran in it in proportion to task time. Idle warehouse time and queries answered from the result cache have no rows, jobs and serverless notebooks are not covered yet, discounts are not applied, and rows usually appear within 24 hours.",
+   "why": "Showback on a shared warehouse used to stop at the warehouse. This gives a per-query, per-team number, but it is an estimate, and idle time is left out: the rows will add up to less than the bill. Decide who pays for idle time before the first chargeback report goes out, or the platform team quietly keeps the gap.",
+   "try": "In Org 4's lab, split one shared warehouse bill across teams by query time, then add an idle share three ways: to the platform team, evenly, or in proportion to use. See which team's unit cost moves most, and which rule you could defend to its lead.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#attributed-cost-system-table-is-in-beta",
    "source": "Databricks release notes",
-   "mid": "s08",
-   "sec": "8.3"
+   "mid": "o04",
+   "sec": "O4.5"
   },
   {
-   "title": "Snowflake dynamic tables: faster SCD Type 2 with top-level LEAD and LAG",
-   "summary": "On 4 December 2026 Snowflake said incremental refresh of dynamic tables now reuses stored values for supported definitions that use a top-level LEAD or LAG window function, which cuts the work of each refresh. Snowflake names slowly changing dimension Type 2 pipelines (history of customers, products and similar records) as the case that benefits. The note gives no numbers and does not list which definitions qualify; the refresh optimization page in the documentation does.",
-   "why": "The usual SCD2 pattern computes valid_to as the LEAD of the next change. Until now a window function often pushed a dynamic table toward recomputing far more than the rows that changed. If your definition qualifies, a declarative SCD2 table becomes a fair alternative to a hand-written MERGE; if it does not, you pay for a full refresh without noticing.",
-   "try": "In Modelling 1 (M1.5), build the SCD2 dimension with valid_to from LEAD over each key. Then add one late change for one customer and list exactly which rows must be rewritten. That short list is what an incremental refresh should touch.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-04-dynamic-tables-scd-type-2-lead-lag",
+   "title": "Snowflake: row access, aggregation, projection and join policies can now hang on a tag (GA)",
+   "summary": "On 10 December 2026 Snowflake made tag-based policies generally available for row access, aggregation, projection and join policies; tag-based masking already was. You attach the policy to a tag (ALTER TAG ... SET ROW ACCESS POLICY ...) and set the tag on a database, schema, table or view, and tag inheritance covers new tables too. A policy set directly on an object wins over a tag-based one of the same type. Join policies themselves became GA on 9 December: a protected table must be joined, on allowed keys if you list them. Both need Enterprise Edition; several tag-based row access policies on one table are still in preview.",
+   "why": "Classification can now drive row filters and minimum group sizes as well as masking, so a new table in a tagged schema is protected on the day it is created. The trap is precedence: a policy set directly on a table silently replaces the tag's policy of that type, so one old exception can open a gap. Snowflake also says join policies are not a guarantee against determined misuse.",
+   "try": "In Org 3's lab, put a row rule on a tag at schema level, add a new table and check it is filtered with no extra step. Then give one table its own looser rule and list which readers gained rows: that list is the audit question to ask of every direct policy.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-tag-based-policies-ga",
    "source": "Snowflake release notes",
-   "mid": "s08",
-   "sec": "8.4"
-  },
-  {
-   "title": "Databricks: attribute-based row filters and column masks now apply to views (GA)",
-   "summary": "On 8 December 2026 Databricks made ABAC on views generally available (Runtime 19 or above). Unity Catalog policies driven by governed tags can now filter rows and mask columns on views as well as tables. It is on by default for most workspaces; elsewhere an admin enables it, together with a second preview that makes CREATE OR REPLACE VIEW keep a view's grants, tags and comments.",
-   "why": "Views are how most consumers reach data, and a view over a masked table was a common place for a policy gap or a duplicated rule. One tag-driven policy that covers tables and views is the scalable model from O3.3. The detail to remember is operational: replacing a view could drop its tags, and with them the policy, unless the keep-tags behaviour is on.",
-   "try": "In Org 3's lab, put the masking rule on a tag instead of on one table, then add a view over that table and check that an analyst role still sees the masked value through the view.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#abac-on-views-is-generally-available",
-   "source": "Databricks release notes",
    "mid": "o03",
    "sec": "O3.3"
   },
   {
-   "title": "Snowflake's managed MCP server moves long agent calls to the background after about 45 seconds",
-   "summary": "On 8 December 2026 Snowflake changed its managed MCP server: a CORTEX_AGENT_RUN or CODING_AGENT tool call made without the background option is moved to the background when it runs for around 45 seconds. The caller gets a handle, polls it with ASYNC_AGENT_RUN_STATUS and reads the answer with AGENT_RUN_RESULT. Snowflake's reason is that many MCP clients give up on a tool call after a fixed time. Passing background=true still returns a handle at once.",
-   "why": "A tool that can outlive the client's timeout needs the pattern from A3.1: start, return a handle, poll, fetch the result. This change makes that the default, so a client written for a direct answer must now also handle a handle. It is the same contract as any async job API, and it needs the same care about retries so one question does not start two runs.",
-   "try": "In Lab 9 (the MCP server for your lakehouse), make one tool sleep for 60 seconds. Change it to return a run id at once, add a status tool and a result tool, and check that calling start twice with the same request id starts only one run.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-08-mcp-agent-tool-wait",
-   "source": "Snowflake release notes",
+   "title": "Claude API: a slow tool can answer \"running\" and deliver its result later",
+   "summary": "On 9 December 2026 Anthropic launched async tools on the Messages API. Your application answers a slow tool call with a tool_result whose status is running, which leaves the call open; Claude can call other tools, reply or end its turn, and calls a wait tool you declare when it has nothing else to do. The final result arrives as a tool_result with any other status in a later user message. The API keeps no connection open and measures no timeout: your application runs the work and tracks which calls are still open. Check capabilities.async_tools.supported in the Models API for a model.",
+   "why": "A backfill, a dbt run or a test suite takes minutes, and an agent that blocks on it wastes the turn or times out. This moves the waiting into your code, so the state of every open call is yours to keep: if the process restarts and forgets a running call, the agent waits for an answer that never comes. Store open calls somewhere durable and decide what a late or duplicate result does.",
+   "try": "In AI 3's on-call agent lab, make one tool take longer than the turn. Return a job id straight away, let the agent keep working, and deliver the result on a later turn. Then restart your process mid-job and check the agent is told the job was lost.",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "source": "Claude Platform release notes",
    "mid": "a03",
-   "sec": "A3.4"
+   "sec": "A3.1"
+  },
+  {
+   "title": "Claude Message Batches now emit a trace span per request",
+   "summary": "On 10 December 2026 Anthropic added OpenTelemetry spans for Message Batches: the API emits an anthropic.messages.create span for each request in a batch as it is processed, with token usage and the batch id, to the destination you already export to. With the Full content option the spans carry prompts and replies. A retried request can produce more than one span, and a failed attempt shows an error even when a retry succeeds. If your destination cannot keep up, batch spans are dropped first. A traceparent header with the sampled flag off turns them off for a batch. The OpenTelemetry export is in beta.",
+   "why": "A batch of a million rows was a black box until the results file arrived. Per-request spans give tokens and failures per row, but counting spans overcounts retries, and full content puts every prompt, personal data included, into the tracing system. Join spans to results on custom_id, count each request once, and keep content off unless the trace store is governed like the source data.",
+   "try": "In AI 6's tracing exercise, summarise a trace where some requests appear twice, one failed attempt and one success. Report cost and error rate per attempt and per request, and note which number you would put on a dashboard.",
+   "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch",
+   "source": "Claude Platform release notes",
+   "mid": "a06",
+   "sec": "A6.9"
   }
  ]
 }
