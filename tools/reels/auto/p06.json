@@ -1995,10 +1995,10 @@
     "check": {
      "q": "In the waiter analogy, why can one waiter serve many tables?",
      "opts": [
-      "He works much faster than normal",
+      "He works much faster than normal waiters",
       "He moves on while the kitchen is slow",
-      "He has many helpers",
-      "He cooks every meal himself"
+      "He has many helpers behind the scenes",
+      "He cooks every meal himself, quickly"
      ],
      "ans": 1,
      "why": "Most of the time is spent waiting on the kitchen. Using that wait to serve other tables is what asyncio does."
@@ -2235,14 +2235,15 @@
       }
      },
      {
-      "say": "Also, gather without a semaphore launches all ten thousand at once, and you hit rate limits or run out of sockets. And heavy CPU work blocks the loop too, since it never awaits.",
+      "say": "Also, gather without a semaphore launches all ten thousand at once, and you hit rate limits or run out of sockets. Heavy CPU work blocks the loop too, since it never awaits. And when one call fails, plain gather leaves the others running. A task group cancels the rest for you.",
       "show": {
        "t": "points",
        "title": "Other traps",
        "items": [
         "No semaphore: rate limits, socket exhaustion",
         "CPU-heavy code blocks the loop",
-        "gather returns results in input order"
+        "One failure: gather keeps the rest running",
+        "TaskGroup cancels the rest"
        ]
       }
      }
@@ -2250,10 +2251,10 @@
     "check": {
      "q": "A coroutine calls requests.get inside an async function. What happens?",
      "opts": [
-      "Only that task waits",
-      "Other tasks run faster",
+      "Only that one task waits; the rest keep going",
+      "The loop moves that call to a worker thread",
       "Every task on the loop stalls until it returns",
-      "Python raises an error"
+      "Python raises an error at the first blocking call"
      ],
      "ans": 2,
      "why": "requests.get never awaits, so the single thread never returns to the event loop."
@@ -2261,7 +2262,7 @@
     "work": [
      "Search your async code for requests, time.sleep and sync database drivers.",
      "Wrap unavoidable blocking calls in asyncio.to_thread.",
-     "Always bound concurrency with a semaphore."
+     "Bound concurrency with a semaphore, and use a TaskGroup when calls should fail together."
     ]
    },
    {
@@ -2622,10 +2623,10 @@
     "check": {
      "q": "In the kitchen story, what does backpressure mean?",
      "opts": [
-      "Cooks work faster when orders pile up",
-      "The waiter stops taking new orders while the kitchen is busy",
-      "Customers get refunds",
-      "The kitchen hires more cooks"
+      "The cooks speed up whenever the orders start to pile up",
+      "The waiter pauses new orders while the kitchen is full",
+      "Customers who wait too long get their money back",
+      "The kitchen hires more cooks as soon as it gets busy"
      ],
      "ans": 1,
      "why": "Backpressure makes the faster upstream side slow down to match the slower downstream side, instead of letting work pile up."
@@ -2792,10 +2793,10 @@
     "check": {
      "q": "A bucket has capacity 3 and rate 1 per second. It is empty now. When can the next call go?",
      "opts": [
-      "Right away",
+      "Right away, as a burst",
       "After about 1 second",
-      "After 3 seconds",
-      "Never"
+      "After about 3 seconds",
+      "After about half a second"
      ],
      "ans": 1,
      "why": "One token refills each second, and each call spends one, so the next call waits roughly a second."
@@ -2973,10 +2974,10 @@
     "check": {
      "q": "A reader outpaces a writer through an unbounded queue. What most likely happens?",
      "opts": [
-      "The writer speeds up",
+      "The writer speeds up to match the reader",
       "Memory grows until the process crashes",
       "The queue drops the oldest rows safely",
-      "Nothing, queues are free"
+      "Nothing happens, because queues are free"
      ],
      "ans": 1,
      "why": "Without a bound, the surplus accumulates in memory. A bounded queue blocks the reader instead."
@@ -3146,10 +3147,10 @@
     "check": {
      "q": "You run 50 workers, each with its own bucket at 10 calls per second, against an API limited to 100 per second. What happens?",
      "opts": [
-      "You stay under the limit",
+      "You stay under the limit, at 100 calls per second",
       "You can send up to 500 per second and get throttled",
-      "Each bucket shares tokens automatically",
-      "The API raises its limit"
+      "The buckets share tokens with each other automatically",
+      "The API raises its limit to match your worker count"
      ],
      "ans": 1,
      "why": "Local buckets are not coordinated, so the total is 50 times 10. Split the quota or share state."
@@ -3276,9 +3277,9 @@
     "check": {
      "q": "Dinners are slow. What should you do first?",
      "opts": [
-      "Hire more cooks",
+      "Hire more cooks so dishes go out faster",
       "Time each step to find the slowest one",
-      "Buy a bigger stove"
+      "Buy a bigger stove for the head chef"
      ],
      "ans": 1,
      "why": "Timing shows where the time really goes. Extra cooks do nothing if the delay is the storeroom walk."
@@ -3496,9 +3497,9 @@
     "check": {
      "q": "A nested loop join over 10,000 by 10,000 rows is slow. Best first fix?",
      "opts": [
-      "Add more threads",
+      "Add more threads to run the same nested loop",
       "Build a dictionary keyed on the join column",
-      "Buy a faster disk"
+      "Buy a faster disk to speed up the comparisons"
      ],
      "ans": 1,
      "why": "It cuts about 100 million comparisons to about 20,000 lookups. Threads only split the same huge amount of work."
@@ -3534,7 +3535,7 @@
       }
      },
      {
-      "say": "Profiling adds overhead, and tiny test data hides the real hotspot. A join that looks fine on a thousand rows can collapse on a hundred million. Profile with realistic volume.",
+      "say": "cProfile traces every call, so it slows the job and makes small functions look worse than they are. A sampling profiler, like py-spy or the one built into Python three fifteen, only takes snapshots and can attach to a running job. Tiny test data misleads too. A join that looks fine on a thousand rows can collapse on a hundred million.",
       "show": {
        "t": "bars",
        "title": "Same join, different size",
@@ -3619,7 +3620,8 @@
     },
     "work": [
      "Profile with production-sized data, not a ten-row sample.",
-     "Read tottime and cumtime together before deciding what to fix."
+     "Read tottime and cumtime together before deciding what to fix.",
+     "For a job already running, attach a sampling profiler instead of restarting it under cProfile."
     ]
    },
    {
@@ -3705,9 +3707,9 @@
     "check": {
      "q": "A job is CPU bound on 200 GB of columnar data. What is the sensible first step after fixing the algorithm?",
      "opts": [
-      "Rewrite with asyncio",
+      "Rewrite the whole job with asyncio and a large semaphore",
       "Try a vectorised engine like DuckDB on one large machine",
-      "Move straight to a Spark cluster"
+      "Move straight to a Spark cluster with fifty worker nodes"
      ],
      "ans": 1,
      "why": "asyncio helps I/O waits, not CPU work. A vectorised engine is cheaper and simpler than a cluster at this size."

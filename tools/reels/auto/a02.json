@@ -141,9 +141,9 @@
     "check": {
      "q": "Why build the eval before the agent?",
      "opts": [
-      "So you have a fixed way to tell whether each change helps",
-      "So the agent runs faster",
-      "So you can skip testing later"
+      "So every change is judged against the same fixed test",
+      "So the agent answers much faster once it is finally built",
+      "So you can skip testing after the agent is launched"
      ],
      "ans": 0,
      "why": "An eval is a fixed set of inputs plus a way to judge outputs, so every change is measured the same way instead of by feel."
@@ -309,9 +309,9 @@
     "check": {
      "q": "Which output should be graded by a code grader rather than a model judge?",
      "opts": [
-      "A friendly tone in a customer reply",
+      "A customer reply that should sound friendly and warm",
       "A SQL query that must return the expected rows",
-      "Whether a summary feels insightful"
+      "A summary that should feel insightful to read"
      ],
      "ans": 1,
      "why": "Anything with a checkable answer, like SQL results, should use code: it is cheaper, faster and fully repeatable."
