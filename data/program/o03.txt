@@ -57,6 +57,8 @@ Detection rules use patterns (emails, phone numbers, card numbers with a Luhn ch
 - Rows are filtered by the user's region (**row-level security**).
 - Columns tagged `confidential.salary` are denied outright to everyone outside HR.
 
+Tags now carry row rules as well as masks: in Snowflake a row access, aggregation, projection or join policy can hang on a tag, and in Databricks attribute-based row filters and column masks also apply to views. A rule written once then follows the data wherever the tag goes.
+
 Combine them in practice: roles for coarse access (which domains you may query at all), attributes and tags for fine rules. Add **least privilege** (start with nothing), **just-in-time access** for rare needs (granted for a day, then removed; some platforms put the end date in the grant itself, as Snowflake's `GRANT ROLE ... FOR INTERVAL` or `UNTIL` does, with an `expires_on` column as audit evidence), and **access reviews** every quarter where owners confirm or remove grants.
 
 ## O3.4 Masking, tokenisation and pseudonymisation
@@ -72,6 +74,8 @@ Three different tools, often confused:
 
 Two traps: a plain hash of an email is not anonymous (anyone can hash a list of emails and match them), so use a keyed hash and protect the key. And pseudonymised data is still personal data under GDPR; only truly anonymised data is not.
 
+A third trap is speed. To filter a tokenised column, tokenise the value you are looking for and compare tokens; never detokenise the column, which calls the vault for every row and reads every file. That only works with a deterministic tokeniser. Snowflake can do the rewrite itself when a function is declared with its inverse, and a tokenization policy tokenises on ingestion so the clear value is never stored. BigQuery's format-preserving encryption keeps a 16-digit card number 16 digits: that is keyed pseudonymisation, so whoever holds the key can reverse it.
+
 ## O3.5 Lineage: impact and tag propagation
 
 **Lineage** is the graph of which jobs read which tables and write which others, ideally down to columns. It answers three governance questions:
@@ -80,7 +84,7 @@ Two traps: a plain hash of an email is not anonymous (anyone can hash a list of 
 - **Root cause:** a dashboard is wrong; which upstream table or job caused it?
 - **Propagation:** a column tagged `pii.email` flows into five tables; those columns should inherit the tag, so masking and retention follow the data automatically, until a step that masks, aggregates or drops it.
 
-Collect lineage from the jobs themselves (OpenLineage events from Spark, Airflow, dbt and Flink) rather than by parsing SQL afterwards. Store it in the catalog, keep column-level lineage for the tables that matter, and use it in CI: a pull request that changes a column shows the downstream products it affects.
+Collect lineage from the jobs themselves (OpenLineage events from Spark, Airflow, dbt and Flink) rather than by parsing SQL afterwards. Store it in the catalog, keep column-level lineage for the tables that matter, and use it in CI: a pull request that changes a column shows the downstream products it affects. Shared functions belong in the graph too: a UDF that masks or converts a value is a dependency of every query that calls it, and Unity Catalog now records lineage for SQL, Python and Scala UDFs.
 
 ## O3.6 Retention, deletion and legal hold
 

@@ -31,6 +31,10 @@ Top unblocked item goes next. Each item: goal served (1 understand, 2 remember, 
 31. **Review 2026-12-04: Postgres 19 in the D1.9 reels**: the lens text now covers REPACK CONCURRENTLY, parallel autovacuum, logical decoding without a restart, WAIT FOR LSN and pg_plan_advice; add one Inside and caveats beat on them to `tools/reels/auto/d01.json` and record it. Test: build.py, voice.py.
 32. **Review 2026-12-04: model ids in lab code** (s02 chapter example uses a dated Claude Haiku 4.5 id; Claude Sonnet 4.5 was retired on the API on 30 Nov 2026): check each model id in `data/program/*.txt` against the current models page and prefer an alias or a note that ids retire. Test: validate.
 33. **Review 2026-12-04: a data quality gate in the warehouse** (s09 9.4): Snowflake violation actions on data metric functions (preview 1 Dec 2026) skip downstream dynamic table refreshes; one sentence in write, audit, publish once it is generally available. Test: validate.
+34. **Review 2026-12-11: who a semantic view runs as** (a04 A4.3 and o03 O3.3): Snowflake caller's-rights and composable semantic views are in preview since 11 Dec 2026; once generally available, add one paragraph to A4.3 on owner's versus caller's rights for a metric layer that an agent queries, and on shared definitions imported by domain views. Test: validate.
+35. **Review 2026-12-11: workload routing by label** (o04 O4.5): BigQuery conditional reservation assignments with precedence are in preview since 9 Dec 2026; once generally available, add a sentence on routing interactive and batch work by job label, and on labels as a control that showback must check. Test: validate.
+36. **Review 2026-12-11: async tool calls in A3.1** (a03 A3.1 long-running agents): the Claude Messages API lets a slow tool answer "running" and deliver its result later (9 Dec 2026, in the What is new list); add it to A3.1 beside checkpoints, with what the harness must persist while a result is pending, and one beat in the A3.1 reels. Test: validate, build.py, voice.py.
+37. **Review 2026-12-11: tokenised filters in the O3.4 reels**: O3.4 now says to compare tokens instead of detokenising the column; add one Inside and caveats beat on it to `tools/reels/auto/o03.json` and record it. Test: build.py, voice.py.
 
 ## Needs approval (do not build until the user approves in chat)
 
@@ -41,6 +45,7 @@ Top unblocked item goes next. Each item: goal served (1 understand, 2 remember, 
 
 ## Done
 
+- Review 2026-12-11: O3.3 says tags carry row rules as well as masks (Snowflake tag-based policies, Databricks ABAC on views); O3.4 adds the tokenised-filter rule with Snowflake tokenization policies and inverse functions and BigQuery format-preserving encryption; O3.5 puts shared UDFs in the lineage graph.
 - Review 2026-12-04: Postgres 19 in the Postgres lens (D1.9: REPACK CONCURRENTLY, parallel autovacuum and scoring, wraparound warnings, logical decoding without a restart, sequence replication, WAIT FOR LSN, pg_plan_advice); was item 25.
 - Reels page error (backlog 1): the cause was reel pictures in a shape the engine did not draw (flows given as steps or nodes) in a neighbouring reel; the engine now never throws on a picture, build.py normalizes and checks every picture, reels without beats are dropped; Q41; the reels journey no longer clicks a fixed option of a shuffled check.
 - Unguessable quizzes (critic review item 3): per-attempt option order, answers by option, 189 options reworded (right option longest 87% → 21%), validate.py rule, quiz-same, Q36–Q39. Left: about 1,000 reel checks still have the right option longest (order is now shuffled; the daily reel review rewords up to 15 a day).
