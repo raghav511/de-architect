@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Databricks can read Amazon SQS as a streaming source",
-   "summary": "On 10 December 2026 Databricks documented an SQS source for Structured Streaming (Runtime 19, from the 24 August 2026 update): spark.readStream.format(\"sqs\") or the read_sqs SQL function inside a streaming table. Each message becomes one row. The connector saves messages to the stream's checkpoint first and only then deletes them from the queue, and drops redeliveries with the same message id for 14 days by default. Row order is not guaranteed even on a FIFO queue, the stream will not start with Spark speculative execution on, and each consuming application needs its own queue. The release note gives no GA or preview label.",
-   "why": "A queue is not a log: once the stream deletes a message nobody can replay it, so the checkpoint becomes the only copy until the sink has it. The page never says exactly-once; it says redeliveries are removed by message id for a window. Two different messages carrying the same business event still need a key from the payload and an idempotent write, which is the answer an interviewer wants when they ask what the source guarantees.",
-   "try": "In module 5's streaming lab, crash the consumer after it reads a batch and before the write, then restart. Count what reaches the sink with dedup on the message id only, then with the lab's exactly-once write keyed on the event id, and send one event twice under two message ids.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#read-messages-from-amazon-sqs",
-   "source": "Databricks release notes",
-   "mid": "s05",
-   "sec": "5.3"
+   "title": "Snowflake: tokenize on the way in, and still prune on the token (GA)",
+   "summary": "On 10 December 2026 Snowflake made two linked features generally available. A tokenization policy tokenizes sensitive values during ingestion, so the original value is never written to the protected table; it works with external functions and UDFs, a masking policy reads the value back at query time, and it needs Enterprise Edition or higher. Separately, ALTER FUNCTION can now declare an inverse for a UDF or external function. With the RELY option the optimizer rewrites detok_fn(col) = 'literal' into col = tok_fn('literal'), so micro-partitions can be pruned and the original function is called far less often.",
+   "why": "A filter that wraps a column in a function normally defeats pruning: the engine has to detokenize every row before it can compare, and with an external function that is a network call per batch. Tokenizing the literal once and comparing tokens turns a full scan plus a vault round trip into a pruned lookup. It only works if the tokenizer is deterministic, and RELY is your promise that the two functions really are inverses; a wrong promise gives wrong rows, not an error.",
+   "try": "In module 8's lab, filter the masked column two ways: apply the reverse function to every row and compare, then transform the literal once and compare stored values. Count how many files each version reads, then say in one sentence why a random, non-deterministic token would break the second version.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga",
+   "source": "Snowflake release notes",
+   "mid": "o03",
+   "sec": "O3.4"
   },
   {
-   "title": "BigQuery continuous queries can join a stream to a dimension table (Preview)",
-   "summary": "On 9 December 2026 BigQuery added stream-to-table joins in continuous queries, in Preview. The dimension table is wrapped in SNAPSHOT(TABLE t, max_staleness => INTERVAL ...), with a minimum of 5 minutes; BigQuery reloads the snapshot in the background and holds incoming events if a reload runs late. Only INNER and LEFT OUTER joins with the stream on the left are allowed. The table side must be a standard or managed Iceberg table (no views or materialized views), a change to the dimension affects only later events, and dropping a column the query uses cancels it. Snapshot scans use slots from the continuous reservation.",
-   "why": "This is the lookup-join trade-off with a name on the dial: max_staleness says how old the dimension may be, and the cost is slots for each reload or events waiting behind one. Rows already joined are never corrected, so a late change to a dimension gives a different answer than a nightly batch join. Say that out loud before promising that the streaming and batch numbers will match.",
-   "try": "In module 5's streaming lab, enrich events from a small lookup that you reload every N events. Change one lookup row mid-stream and count how many events got the old value at N = 1, 10 and 100; that count is what a staleness setting buys and costs.",
-   "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
+   "title": "BigQuery: format-preserving encryption functions (GA)",
+   "summary": "On 9 December 2026 BigQuery made FPE_ENCRYPT and FPE_DECRYPT generally available. They implement the NIST SP 800-38G FF1 algorithm with a key held in a keyset, and the ciphertext keeps the length, type and format of the input: a 16-digit card number stays 16 digits and a 9-digit SSN stays 9 digits. You can also encrypt only part of a value. Because the format is unchanged, the encrypted value fits the same column and still joins across tables.",
+   "why": "This is pseudonymisation with a key, not anonymisation: the same input and key give the same output, so joins and counts still work, and anyone who holds the key can reverse it. Under GDPR that data is still personal. The design questions are who can read the keyset, how you rotate it without breaking joins between old and new rows, and whether a short field such as a 4-digit code has too few possible values to hide anything.",
+   "try": "In O3's lab, replace a customer id with a consistent stand-in in two tables and check the join still returns the same row count. Then list who would need the key to reverse it, and what a rotation does to rows written before it.",
+   "url": "https://docs.cloud.google.com/bigquery/docs/fpe-concepts",
    "source": "BigQuery release notes",
-   "mid": "s05",
-   "sec": "5.7"
+   "mid": "o03",
+   "sec": "O3.4"
   },
   {
-   "title": "Databricks estimates what each SQL warehouse query cost (Beta)",
-   "summary": "On 8 December 2026 Databricks put the system table system.billing.attributed_cost in Beta. Each row is one SQL warehouse query with estimated DBUs and list-price cost, who ran it, its query tags and its source (job, dashboard, alert, notebook, Genie space). A warehouse's usage in each billing period is split across the queries that ran in it in proportion to task time. Idle warehouse time and queries answered from the result cache have no rows, jobs and serverless notebooks are not covered yet, discounts are not applied, and rows usually appear within 24 hours.",
-   "why": "Showback on a shared warehouse used to stop at the warehouse. This gives a per-query, per-team number, but it is an estimate, and idle time is left out: the rows will add up to less than the bill. Decide who pays for idle time before the first chargeback report goes out, or the platform team quietly keeps the gap.",
-   "try": "In Org 4's lab, split one shared warehouse bill across teams by query time, then add an idle share three ways: to the platform team, evenly, or in proportion to use. See which team's unit cost moves most, and which rule you could defend to its lead.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december#attributed-cost-system-table-is-in-beta",
-   "source": "Databricks release notes",
-   "mid": "o04",
-   "sec": "O4.5"
-  },
-  {
-   "title": "Snowflake: row access, aggregation, projection and join policies can now hang on a tag (GA)",
-   "summary": "On 10 December 2026 Snowflake made tag-based policies generally available for row access, aggregation, projection and join policies; tag-based masking already was. You attach the policy to a tag (ALTER TAG ... SET ROW ACCESS POLICY ...) and set the tag on a database, schema, table or view, and tag inheritance covers new tables too. A policy set directly on an object wins over a tag-based one of the same type. Join policies themselves became GA on 9 December: a protected table must be joined, on allowed keys if you list them. Both need Enterprise Edition; several tag-based row access policies on one table are still in preview.",
-   "why": "Classification can now drive row filters and minimum group sizes as well as masking, so a new table in a tagged schema is protected on the day it is created. The trap is precedence: a policy set directly on a table silently replaces the tag's policy of that type, so one old exception can open a gap. Snowflake also says join policies are not a guarantee against determined misuse.",
-   "try": "In Org 3's lab, put a row rule on a tag at schema level, add a new table and check it is filtered with no extra step. Then give one table its own looser rule and list which readers gained rows: that list is the audit question to ask of every direct policy.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-tag-based-policies-ga",
+   "title": "Snowflake semantic views can run with the caller's rights (Preview)",
+   "summary": "On 11 December 2026 Snowflake put caller's-rights semantic views in preview for all accounts. By default a semantic view runs with owner's rights: a role with SELECT on the view can query it without any privilege on the tables underneath. With EXECUTE AS CALLER in CREATE SEMANTIC VIEW (or execute_as: CALLER in the YAML), Snowflake checks the querying role's own access to the underlying tables and functions, so the view does not widen access.",
+   "why": "A semantic layer is also an access path. Owner's rights are convenient, because analysts get metrics without table grants, but every metric then becomes a way to read data the role was never given, and an agent asking questions through the view inherits that reach. Caller's rights keep one source of truth for access, the table grants and policies, at the price that a user missing one grant gets an error instead of a number.",
+   "try": "In O3's access exercise, give one role access to a summary but not to the table under it, and decide for three metrics whether the role should see each. Write which mode you would pick for a view used by an AI agent and why.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview",
    "source": "Snowflake release notes",
    "mid": "o03",
    "sec": "O3.3"
   },
   {
-   "title": "Claude API: a slow tool can answer \"running\" and deliver its result later",
-   "summary": "On 9 December 2026 Anthropic launched async tools on the Messages API. Your application answers a slow tool call with a tool_result whose status is running, which leaves the call open; Claude can call other tools, reply or end its turn, and calls a wait tool you declare when it has nothing else to do. The final result arrives as a tool_result with any other status in a later user message. The API keeps no connection open and measures no timeout: your application runs the work and tracks which calls are still open. Check capabilities.async_tools.supported in the Models API for a model.",
-   "why": "A backfill, a dbt run or a test suite takes minutes, and an agent that blocks on it wastes the turn or times out. This moves the waiting into your code, so the state of every open call is yours to keep: if the process restarts and forgets a running call, the agent waits for an answer that never comes. Store open calls somewhere durable and decide what a late or duplicate result does.",
-   "try": "In AI 3's on-call agent lab, make one tool take longer than the turn. Return a job id straight away, let the agent keep working, and deliver the result on a later turn. Then restart your process mid-job and check the agent is told the job was lost.",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "source": "Claude Platform release notes",
-   "mid": "a03",
-   "sec": "A3.1"
+   "title": "Snowflake semantic views can import other semantic views (Preview)",
+   "summary": "On 11 December 2026 Snowflake put composable semantic views in preview. The IMPORTS clause of CREATE SEMANTIC VIEW (or an imports block in YAML) builds a view from the logical tables, relationships, facts, dimensions and metrics of other semantic views. You can import only selected items, choose whether to inherit the imported view's AI instructions and verified queries, and add local tables and calculations. DESCRIBE and SHOW SEMANTIC VIEWS and a new SEMANTIC_VIEW_IMPORTS view list what a view imports.",
+   "why": "Until now each semantic view carried its own copy of shared definitions, which is how two teams end up with two meanings of revenue. Imports let a central team own the customer and order definitions while domain teams add their own on top: the data-product split, applied to metrics. The cost is a dependency graph: changing a shared metric now changes every view that imports it, so you need the imports list for impact analysis before you edit.",
+   "try": "In A4.3, write the definition of one metric once and name two reports that should import it rather than redefine it. Then say what you would check before changing that definition.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-11-semantic-views-composability-preview",
+   "source": "Snowflake release notes",
+   "mid": "a04",
+   "sec": "A4.3"
   },
   {
-   "title": "Claude Message Batches now emit a trace span per request",
-   "summary": "On 10 December 2026 Anthropic added OpenTelemetry spans for Message Batches: the API emits an anthropic.messages.create span for each request in a batch as it is processed, with token usage and the batch id, to the destination you already export to. With the Full content option the spans carry prompts and replies. A retried request can produce more than one span, and a failed attempt shows an error even when a retry succeeds. If your destination cannot keep up, batch spans are dropped first. A traceparent header with the sampled flag off turns them off for a batch. The OpenTelemetry export is in beta.",
-   "why": "A batch of a million rows was a black box until the results file arrived. Per-request spans give tokens and failures per row, but counting spans overcounts retries, and full content puts every prompt, personal data included, into the tracing system. Join spans to results on custom_id, count each request once, and keep content off unless the trace store is governed like the source data.",
-   "try": "In AI 6's tracing exercise, summarise a trace where some requests appear twice, one failed attempt and one success. Report cost and error rate per attempt and per request, and note which number you would put on a dashboard.",
-   "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch",
-   "source": "Claude Platform release notes",
-   "mid": "a06",
-   "sec": "A6.9"
+   "title": "Databricks OPTIMIZE EXTENDED: pick clustering keys from yesterday's queries, on demand (Beta)",
+   "summary": "Released on 7 December 2026 as a Beta that a workspace admin turns on. OPTIMIZE table EXTENDED looks at the last day of query history by default. On a table with automatic liquid clustering it selects keys and clusters the data straight away; on other tables it only returns a recommendation and leaves manual keys and partitions alone. It needs a Unity Catalog managed table with predictive optimization on, a named table (no paths, materialized views or streaming tables) and MODIFY on the table even for a recommendation.",
+   "why": "Automatic clustering normally learns in the background, so a benchmark run on a fresh table measures the layout before it has adapted. This command makes key selection a step you can run and time. It is also a warning about benchmarks: the keys come from the queries you ran the day before, so a layout tuned to the test set says little about a workload that looks different in production.",
+   "try": "In module 8's lab, cluster the trips table on one column, run a filter on a different column and count the files read. Re-cluster on the filtered column and count again. Then name a second query that the new layout makes worse.",
+   "url": "https://docs.databricks.com/aws/en/tables/operations/optimize-extended",
+   "source": "Databricks release notes",
+   "mid": "s08",
+   "sec": "8.2"
+  },
+  {
+   "title": "BigQuery: route jobs to reservations by label, with a precedence order (Preview)",
+   "summary": "On 9 December 2026 BigQuery put conditional reservation assignments and assignment precedence in preview. An assignment can carry a condition written in Common Expression Language on a job's labels or job id, so queries from one project can go to a dedicated or a shared reservation depending on how the job is labelled. When several rules match, a numeric precedence decides which assignment applies.",
+   "why": "Until now the unit of routing was the project, folder or organisation, so separating a nightly backfill from dashboards meant separate projects. Routing by label lets one project keep interactive queries on reserved slots and send heavy batch work elsewhere. The catch is that the label becomes a control: anyone who can set labels can move their job to the expensive reservation, so labels need to be set by the orchestrator and checked in showback.",
+   "try": "In O4's cost exercise, split one team's usage into interactive and batch by a label and compute the unit cost of each. Then write the rule order you would want when a job carries both labels.",
+   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-assignments#conditional-assignments",
+   "source": "BigQuery release notes",
+   "mid": "o04",
+   "sec": "O4.5"
   }
  ]
 }
