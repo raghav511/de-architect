@@ -1,7 +1,7 @@
 {
-  "version": "1.50.17",
-  "date": "2026-12-11",
+  "version": "1.50.18",
+  "date": "2026-12-12",
   "notes": [
-    "Reel review: process pools now say that Linux starts workers cleanly since Python 3.14, so the main guard matters everywhere; a killed worker breaks the whole pool; the free-threaded build is supported but not the default; lock files with hashes; 12 quick checks evened out."
+    "What is new: 6 items on Snowflake tokenization and semantic views, BigQuery format-preserving encryption and reservation routing, and Databricks clustering keys on demand."
   ]
 }
