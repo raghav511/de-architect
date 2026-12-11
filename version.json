@@ -1,7 +1,7 @@
 {
-  "version": "1.50.19",
+  "version": "1.50.20",
   "date": "2026-12-12",
   "notes": [
-    "Reel review: asyncio reels now say that a failed call leaves the others running under gather and a task group cancels them; profiling reels add sampling profilers (py-spy, and the one built into Python 3.15) that attach to a running job; 11 quick checks evened out."
+    "Weekly review: Org 3 now says a tag can carry row rules as well as masks, how to filter a tokenised column without detokenising it (with format-preserving encryption as keyed pseudonymisation), and that shared functions belong in the lineage graph."
   ]
 }
