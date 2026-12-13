@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-12",
- "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
- "items": [
-  {
-   "title": "Snowflake: tokenize on the way in, and still prune on the token (GA)",
-   "summary": "On 10 December 2026 Snowflake made two linked features generally available. A tokenization policy tokenizes sensitive values during ingestion, so the original value is never written to the protected table; it works with external functions and UDFs, a masking policy reads the value back at query time, and it needs Enterprise Edition or higher. Separately, ALTER FUNCTION can now declare an inverse for a UDF or external function. With the RELY option the optimizer rewrites detok_fn(col) = 'literal' into col = tok_fn('literal'), so micro-partitions can be pruned and the original function is called far less often.",
-   "why": "A filter that wraps a column in a function normally defeats pruning: the engine has to detokenize every row before it can compare, and with an external function that is a network call per batch. Tokenizing the literal once and comparing tokens turns a full scan plus a vault round trip into a pruned lookup. It only works if the tokenizer is deterministic, and RELY is your promise that the two functions really are inverses; a wrong promise gives wrong rows, not an error.",
-   "try": "In module 8's lab, filter the masked column two ways: apply the reverse function to every row and compare, then transform the literal once and compare stored values. Count how many files each version reads, then say in one sentence why a random, non-deterministic token would break the second version.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga",
-   "source": "Snowflake release notes",
-   "mid": "o03",
-   "sec": "O3.4"
-  },
-  {
-   "title": "BigQuery: format-preserving encryption functions (GA)",
-   "summary": "On 9 December 2026 BigQuery made FPE_ENCRYPT and FPE_DECRYPT generally available. They implement the NIST SP 800-38G FF1 algorithm with a key held in a keyset, and the ciphertext keeps the length, type and format of the input: a 16-digit card number stays 16 digits and a 9-digit SSN stays 9 digits. You can also encrypt only part of a value. Because the format is unchanged, the encrypted value fits the same column and still joins across tables.",
-   "why": "This is pseudonymisation with a key, not anonymisation: the same input and key give the same output, so joins and counts still work, and anyone who holds the key can reverse it. Under GDPR that data is still personal. The design questions are who can read the keyset, how you rotate it without breaking joins between old and new rows, and whether a short field such as a 4-digit code has too few possible values to hide anything.",
-   "try": "In O3's lab, replace a customer id with a consistent stand-in in two tables and check the join still returns the same row count. Then list who would need the key to reverse it, and what a rotation does to rows written before it.",
-   "url": "https://docs.cloud.google.com/bigquery/docs/fpe-concepts",
-   "source": "BigQuery release notes",
-   "mid": "o03",
-   "sec": "O3.4"
-  },
-  {
-   "title": "Snowflake semantic views can run with the caller's rights (Preview)",
-   "summary": "On 11 December 2026 Snowflake put caller's-rights semantic views in preview for all accounts. By default a semantic view runs with owner's rights: a role with SELECT on the view can query it without any privilege on the tables underneath. With EXECUTE AS CALLER in CREATE SEMANTIC VIEW (or execute_as: CALLER in the YAML), Snowflake checks the querying role's own access to the underlying tables and functions, so the view does not widen access.",
-   "why": "A semantic layer is also an access path. Owner's rights are convenient, because analysts get metrics without table grants, but every metric then becomes a way to read data the role was never given, and an agent asking questions through the view inherits that reach. Caller's rights keep one source of truth for access, the table grants and policies, at the price that a user missing one grant gets an error instead of a number.",
-   "try": "In O3's access exercise, give one role access to a summary but not to the table under it, and decide for three metrics whether the role should see each. Write which mode you would pick for a view used by an AI agent and why.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-11-semantic-views-callers-rights-preview",
-   "source": "Snowflake release notes",
-   "mid": "o03",
-   "sec": "O3.3"
-  },
-  {
-   "title": "Snowflake semantic views can import other semantic views (Preview)",
-   "summary": "On 11 December 2026 Snowflake put composable semantic views in preview. The IMPORTS clause of CREATE SEMANTIC VIEW (or an imports block in YAML) builds a view from the logical tables, relationships, facts, dimensions and metrics of other semantic views. You can import only selected items, choose whether to inherit the imported view's AI instructions and verified queries, and add local tables and calculations. DESCRIBE and SHOW SEMANTIC VIEWS and a new SEMANTIC_VIEW_IMPORTS view list what a view imports.",
-   "why": "Until now each semantic view carried its own copy of shared definitions, which is how two teams end up with two meanings of revenue. Imports let a central team own the customer and order definitions while domain teams add their own on top: the data-product split, applied to metrics. The cost is a dependency graph: changing a shared metric now changes every view that imports it, so you need the imports list for impact analysis before you edit.",
-   "try": "In A4.3, write the definition of one metric once and name two reports that should import it rather than redefine it. Then say what you would check before changing that definition.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-11-semantic-views-composability-preview",
-   "source": "Snowflake release notes",
-   "mid": "a04",
-   "sec": "A4.3"
-  },
-  {
-   "title": "Databricks OPTIMIZE EXTENDED: pick clustering keys from yesterday's queries, on demand (Beta)",
-   "summary": "Released on 7 December 2026 as a Beta that a workspace admin turns on. OPTIMIZE table EXTENDED looks at the last day of query history by default. On a table with automatic liquid clustering it selects keys and clusters the data straight away; on other tables it only returns a recommendation and leaves manual keys and partitions alone. It needs a Unity Catalog managed table with predictive optimization on, a named table (no paths, materialized views or streaming tables) and MODIFY on the table even for a recommendation.",
-   "why": "Automatic clustering normally learns in the background, so a benchmark run on a fresh table measures the layout before it has adapted. This command makes key selection a step you can run and time. It is also a warning about benchmarks: the keys come from the queries you ran the day before, so a layout tuned to the test set says little about a workload that looks different in production.",
-   "try": "In module 8's lab, cluster the trips table on one column, run a filter on a different column and count the files read. Re-cluster on the filtered column and count again. Then name a second query that the new layout makes worse.",
-   "url": "https://docs.databricks.com/aws/en/tables/operations/optimize-extended",
-   "source": "Databricks release notes",
-   "mid": "s08",
-   "sec": "8.2"
-  },
-  {
-   "title": "BigQuery: route jobs to reservations by label, with a precedence order (Preview)",
-   "summary": "On 9 December 2026 BigQuery put conditional reservation assignments and assignment precedence in preview. An assignment can carry a condition written in Common Expression Language on a job's labels or job id, so queries from one project can go to a dedicated or a shared reservation depending on how the job is labelled. When several rules match, a numeric precedence decides which assignment applies.",
-   "why": "Until now the unit of routing was the project, folder or organisation, so separating a nightly backfill from dashboards meant separate projects. Routing by label lets one project keep interactive queries on reserved slots and send heavy batch work elsewhere. The catch is that the label becomes a control: anyone who can set labels can move their job to the expensive reservation, so labels need to be set by the orchestrator and checked in showback.",
-   "try": "In O4's cost exercise, split one team's usage into interactive and batch by a label and compute the unit cost of each. Then write the rule order you would want when a job carries both labels.",
-   "url": "https://docs.cloud.google.com/bigquery/docs/reservations-assignments#conditional-assignments",
-   "source": "BigQuery release notes",
-   "mid": "o04",
-   "sec": "O4.5"
-  }
- ]
+  "updated": "2026-12-13",
+  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
+  "items": [
+    {
+      "title": "Claude async tools: answer a slow tool call with \"running\" and keep the agent working",
+      "summary": "On 9 December 2026 Anthropic launched async tools on the Messages API. Your application can reply to a slow tool call at once with a tool_result whose status is \"running\"; Claude carries on, and you send the real result when it is ready. You declare a new wait tool, which Claude calls when it has nothing else to do until a result arrives. The same day async tools went into beta in Claude Managed Agents (async_tools enabled per session). Support varies by model; the Models API reports capabilities.async_tools.supported.",
+      "why": "Data tools are slow: a warehouse query, a backfill, a Spark job. Until now the loop blocked on each one, so an agent waited minutes doing nothing and a timeout killed the turn. With a running status the agent can start the slow query and keep checking other evidence. Your harness now owns state it used to avoid: which calls are still open, what happens if a result never arrives, and a result that lands after the agent has moved on.",
+      "try": "In harness/agent.py, make one tool in harness/tools.py return a 'running' marker and deliver its real result two turns later. Run lab10_oncall.py both ways and count the turns to a diagnosis, then add a rule for a result that never arrives.",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools",
+      "source": "Claude Platform docs and release notes",
+      "mid": "a07",
+      "sec": "A7.5"
+    },
+    {
+      "title": "Claude Message Batches now emit an OpenTelemetry span per request",
+      "summary": "Since 10 December 2026 the Claude API emits an anthropic.messages.create span for every request in a Message Batch when it is processed. A large batch can send many spans, and with Full content the spans carry the prompts and replies. To turn them off for one batch, send its create request with a traceparent header whose sampled flag is off.",
+      "why": "Batch jobs were the blind spot of LLM tracing: one job id, thousands of rows, no per-row latency or token counts. Now a nightly enrichment batch can be traced row by row in the same backend as the rest of the pipeline. Two things to plan: span volume (a million-row batch is a million spans in your tracing bill) and privacy (Full content puts customer text in the trace store, which needs the same masking and retention as the warehouse).",
+      "try": "Run lab7_optimise.py over a batch of rows and have harness/trace.py write one span per row with tokens and latency. Estimate the span count and storage for a million rows, then add a sampled flag that keeps 1 in 100 and say what you lose.",
+      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch",
+      "source": "Claude Platform release notes",
+      "mid": "a06",
+      "sec": "A6.9"
+    },
+    {
+      "title": "Claude Managed Agents: permission policies on your own tools",
+      "summary": "On 9 December 2026 Anthropic added permission policies to custom tools in Claude Managed Agents: auto has the server check each call, always_ask asks you to approve each one, and your application runs only the calls that are allowed. Custom tools with no policy now show always_allow in API responses, so the ant CLI needs updating before the next ant apply.",
+      "why": "The approval step was something each team built into its own harness. Declaring it per tool, next to the tool, makes it reviewable: a read-only query tool can be allowed, a tool that drops a partition or reruns a backfill asks first. Watch the default: a tool with no policy is allowed, so an unreviewed new tool is live the moment it ships.",
+      "try": "In harness/tools.py, give each tool a policy field (allow, auto, ask) and make agent.py stop for approval on ask. Run lab10_oncall.py and list which of its tools you would set to ask, and why the default should be ask, not allow.",
+      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools",
+      "source": "Claude Platform release notes",
+      "mid": "a07",
+      "sec": "A7.4"
+    },
+    {
+      "title": "Agents that call MCP servers as themselves: workload authorization grants (beta)",
+      "summary": "On 8 December 2026 Anthropic launched workload authorization grants in beta for Claude Managed Agents on the Claude API (access by request), and on 9 December for self-hosted Managed Agents. Each agent gets its own OAuth access token, so it can call an MCP server protected by an authorization server as itself, with no secret for you to store.",
+      "why": "Most MCP servers in front of a warehouse today run on one shared service key, so the audit log says 'the bot' ran the query. A token per agent means the catalog can grant each agent only the schemas it needs and the query history shows which agent did what. That is the same least-privilege and audit work as for people, now with many more principals to manage and revoke.",
+      "try": "Extend lab9_mcp_server.py so each call must carry an agent id and the server allows only the tables listed for that id. Call it from lab9_client.py as two agents with different grants, and check the server's log names the agent on every query.",
+      "url": "https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants",
+      "source": "Claude Platform release notes",
+      "mid": "a03",
+      "sec": "A3.4"
+    },
+    {
+      "title": "Google Workspace: the Gemini agent and minis, agents with their own accounts",
+      "summary": "On 9 December 2026 Google began rolling out the Gemini agent in Workspace, which takes an objective and works across your apps, and put minis in preview: agents for one function, role or project. A team mini gets its own Workspace account and email address, starts with no access to private data, and sees only the folders, threads and spaces it is given. IT access policies are applied before context reaches the model, admins get audit trails, and team mini creation is off by default for enterprises.",
+      "why": "This is the agent-as-employee pattern at scale: an identity, scoped grants, an audit trail and an off switch. For a data team it means a reporting agent can be given one shared folder and one dataset rather than a person's full access. The hard part moves to grant hygiene: who reviews what each mini can see, and who removes it when the project ends.",
+      "try": "Write a grants table for three agents in lab10_oncall.py (each with only the data files it needs from data/) and make the tool layer refuse anything else. Then write the one check you would run weekly to find grants nobody has used in 30 days.",
+      "url": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
+      "source": "Google Workspace blog",
+      "mid": "a03",
+      "sec": "A3.3"
+    },
+    {
+      "title": "OpenAI: persistent reasoning in beta for long-running goals",
+      "summary": "On 11 December 2026 OpenAI added persistent reasoning in beta to the Responses API, letting a model keep working toward a goal across long turns, alongside the release of GPT-6.3 Astra (which takes audio input directly in the Responses API) and a video_read tool that lets the model choose which video segments to inspect.",
+      "why": "Vendors are moving loop state into the API: reasoning that survives across turns is state you no longer hold yourself. That saves tokens and code, but it also means part of your agent's memory lives in a provider's store, harder to inspect, replay or move to another model. Decide which state you must own (task, evidence, decisions) before relying on the provider's.",
+      "try": "In lab1_loop.py, write the agent's working state (goal, evidence so far, next step) to a JSON file after each turn and restart the loop from that file halfway through. If the run finishes the same way, you own the state; note what a provider-held reasoning state would stop you replaying.",
+      "url": "https://developers.openai.com/api/docs/changelog",
+      "source": "OpenAI API changelog",
+      "mid": "a07",
+      "sec": "A7.5"
+    }
+  ]
 }

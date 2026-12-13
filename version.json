@@ -1,7 +1,7 @@
 {
-  "version": "1.50.20",
-  "date": "2026-12-12",
+  "version": "1.50.21",
+  "date": "2026-12-13",
   "notes": [
-    "Weekly review: Org 3 now says a tag can carry row rules as well as masks, how to filter a tokenised column without detokenising it (with format-preserving encryption as keyed pseudonymisation), and that shared functions belong in the lineage graph."
+    "Weekly refresh: six new What is new items on agents (async tools, tool approval policies, an identity per agent at the MCP server, Google's agent accounts, tracing batch jobs, reasoning state held by the provider), and AI 3's What is new in agents section matches."
   ]
 }
