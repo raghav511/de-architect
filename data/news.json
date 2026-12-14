@@ -1,66 +1,66 @@
 {
-  "updated": "2026-12-13",
-  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
-  "items": [
-    {
-      "title": "Claude async tools: answer a slow tool call with \"running\" and keep the agent working",
-      "summary": "On 9 December 2026 Anthropic launched async tools on the Messages API. Your application can reply to a slow tool call at once with a tool_result whose status is \"running\"; Claude carries on, and you send the real result when it is ready. You declare a new wait tool, which Claude calls when it has nothing else to do until a result arrives. The same day async tools went into beta in Claude Managed Agents (async_tools enabled per session). Support varies by model; the Models API reports capabilities.async_tools.supported.",
-      "why": "Data tools are slow: a warehouse query, a backfill, a Spark job. Until now the loop blocked on each one, so an agent waited minutes doing nothing and a timeout killed the turn. With a running status the agent can start the slow query and keep checking other evidence. Your harness now owns state it used to avoid: which calls are still open, what happens if a result never arrives, and a result that lands after the agent has moved on.",
-      "try": "In harness/agent.py, make one tool in harness/tools.py return a 'running' marker and deliver its real result two turns later. Run lab10_oncall.py both ways and count the turns to a diagnosis, then add a rule for a result that never arrives.",
-      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools",
-      "source": "Claude Platform docs and release notes",
-      "mid": "a07",
-      "sec": "A7.5"
-    },
-    {
-      "title": "Claude Message Batches now emit an OpenTelemetry span per request",
-      "summary": "Since 10 December 2026 the Claude API emits an anthropic.messages.create span for every request in a Message Batch when it is processed. A large batch can send many spans, and with Full content the spans carry the prompts and replies. To turn them off for one batch, send its create request with a traceparent header whose sampled flag is off.",
-      "why": "Batch jobs were the blind spot of LLM tracing: one job id, thousands of rows, no per-row latency or token counts. Now a nightly enrichment batch can be traced row by row in the same backend as the rest of the pipeline. Two things to plan: span volume (a million-row batch is a million spans in your tracing bill) and privacy (Full content puts customer text in the trace store, which needs the same masking and retention as the warehouse).",
-      "try": "Run lab7_optimise.py over a batch of rows and have harness/trace.py write one span per row with tokens and latency. Estimate the span count and storage for a million rows, then add a sampled flag that keeps 1 in 100 and say what you lose.",
-      "url": "https://platform.claude.com/docs/en/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch",
-      "source": "Claude Platform release notes",
-      "mid": "a06",
-      "sec": "A6.9"
-    },
-    {
-      "title": "Claude Managed Agents: permission policies on your own tools",
-      "summary": "On 9 December 2026 Anthropic added permission policies to custom tools in Claude Managed Agents: auto has the server check each call, always_ask asks you to approve each one, and your application runs only the calls that are allowed. Custom tools with no policy now show always_allow in API responses, so the ant CLI needs updating before the next ant apply.",
-      "why": "The approval step was something each team built into its own harness. Declaring it per tool, next to the tool, makes it reviewable: a read-only query tool can be allowed, a tool that drops a partition or reruns a backfill asks first. Watch the default: a tool with no policy is allowed, so an unreviewed new tool is live the moment it ships.",
-      "try": "In harness/tools.py, give each tool a policy field (allow, auto, ask) and make agent.py stop for approval on ask. Run lab10_oncall.py and list which of its tools you would set to ask, and why the default should be ask, not allow.",
-      "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools",
-      "source": "Claude Platform release notes",
-      "mid": "a07",
-      "sec": "A7.4"
-    },
-    {
-      "title": "Agents that call MCP servers as themselves: workload authorization grants (beta)",
-      "summary": "On 8 December 2026 Anthropic launched workload authorization grants in beta for Claude Managed Agents on the Claude API (access by request), and on 9 December for self-hosted Managed Agents. Each agent gets its own OAuth access token, so it can call an MCP server protected by an authorization server as itself, with no secret for you to store.",
-      "why": "Most MCP servers in front of a warehouse today run on one shared service key, so the audit log says 'the bot' ran the query. A token per agent means the catalog can grant each agent only the schemas it needs and the query history shows which agent did what. That is the same least-privilege and audit work as for people, now with many more principals to manage and revoke.",
-      "try": "Extend lab9_mcp_server.py so each call must carry an agent id and the server allows only the tables listed for that id. Call it from lab9_client.py as two agents with different grants, and check the server's log names the agent on every query.",
-      "url": "https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants",
-      "source": "Claude Platform release notes",
-      "mid": "a03",
-      "sec": "A3.4"
-    },
-    {
-      "title": "Google Workspace: the Gemini agent and minis, agents with their own accounts",
-      "summary": "On 9 December 2026 Google began rolling out the Gemini agent in Workspace, which takes an objective and works across your apps, and put minis in preview: agents for one function, role or project. A team mini gets its own Workspace account and email address, starts with no access to private data, and sees only the folders, threads and spaces it is given. IT access policies are applied before context reaches the model, admins get audit trails, and team mini creation is off by default for enterprises.",
-      "why": "This is the agent-as-employee pattern at scale: an identity, scoped grants, an audit trail and an off switch. For a data team it means a reporting agent can be given one shared folder and one dataset rather than a person's full access. The hard part moves to grant hygiene: who reviews what each mini can see, and who removes it when the project ends.",
-      "try": "Write a grants table for three agents in lab10_oncall.py (each with only the data files it needs from data/) and make the tool layer refuse anything else. Then write the one check you would run weekly to find grants nobody has used in 30 days.",
-      "url": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
-      "source": "Google Workspace blog",
-      "mid": "a03",
-      "sec": "A3.3"
-    },
-    {
-      "title": "OpenAI: persistent reasoning in beta for long-running goals",
-      "summary": "On 11 December 2026 OpenAI added persistent reasoning in beta to the Responses API, letting a model keep working toward a goal across long turns, alongside the release of GPT-6.3 Astra (which takes audio input directly in the Responses API) and a video_read tool that lets the model choose which video segments to inspect.",
-      "why": "Vendors are moving loop state into the API: reasoning that survives across turns is state you no longer hold yourself. That saves tokens and code, but it also means part of your agent's memory lives in a provider's store, harder to inspect, replay or move to another model. Decide which state you must own (task, evidence, decisions) before relying on the provider's.",
-      "try": "In lab1_loop.py, write the agent's working state (goal, evidence so far, next step) to a JSON file after each turn and restart the loop from that file halfway through. If the run finishes the same way, you own the state; note what a provider-held reasoning state would stop you replaying.",
-      "url": "https://developers.openai.com/api/docs/changelog",
-      "source": "OpenAI API changelog",
-      "mid": "a07",
-      "sec": "A7.5"
-    }
-  ]
+ "updated": "2026-12-14",
+ "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
+ "items": [
+  {
+   "title": "Databricks OpenSharing Global Distribution: a replica of the share in each recipient's region (Beta)",
+   "summary": "On 14 December 2026 Databricks put OpenSharing Global Distribution into Beta. When a Databricks recipient sits in another region or cloud, Databricks keeps one replica per destination region and refreshes it incrementally on a schedule from 1 hour to 1 day (default 1 hour); recipients in the provider's region still read the source. Only managed and external Delta tables shared with full history are replicated; tables shared without history or with a partition spec, shallow clones, materialized views, streaming tables, Iceberg tables, volumes and models are still read from the source. It must be chosen when the share is created, cannot be turned off later, cannot be set in SQL, and only recipients on serverless compute read the replicas.",
+   "why": "Cross-region sharing used to mean either paying egress on every read or building your own replication job. This moves the choice into the share, and brings the trade-off an architect must say out loud: a recipient can be up to one refresh behind the source, the copy lives in another region (a data residency question), and transfer out of the provider's storage is still billed. It also cannot be undone, so it is a design decision, not a toggle.",
+   "try": "In the simulator's region challenge, add a second-region reader to a shared table and compare reading the source across regions with reading a replica that refreshes hourly: note the lag a consumer can see and who pays for the transfer.",
+   "url": "https://docs.databricks.com/aws/en/opensharing/global-distribution",
+   "source": "Databricks docs and release notes",
+   "mid": "s08",
+   "sec": "8.3"
+  },
+  {
+   "title": "Google's managed Spark upgraded its BigQuery connector with breaking changes, then rolled it back a week later",
+   "summary": "Runtime 2.3.45 of Google Cloud's Managed Service for Apache Spark (3 December 2026) moved the Spark BigQuery connector from 0.42.3 to 0.46.2 and listed breaking changes: repeated key and value records read as an array of structs instead of a map, full query pushdown removed, reading a view now materializes a temporary table and needs table-create permission, and a dynamic partition overwrite on an unpartitioned table truncates it and can replace its schema. Runtime 2.3.46 on 10 December went back to connector 0.42.5, undoing those behaviour changes. The same day runtimes 1.2.93 and 2.2.93 changed the default OpenLineage transport from datacatalog to gcplineage and removed the datacatalog and kinesis transports.",
+   "why": "A managed runtime changed how a job reads and writes without anyone editing the job, and one of the changes could truncate a table. This is the case for pinning runtime versions, reading release notes before a default moves, and a contract test on the schema a connector returns. It is also a ready interview story: what broke, how you would have caught it before production, and why the vendor rolled back.",
+   "try": "In the module 7 lab, write down the schema your job expects from its source and add a check that fails when a map column arrives as an array of structs. Then answer: which of your jobs take the latest runtime automatically?",
+   "url": "https://docs.cloud.google.com/managed-spark/docs/release-notes",
+   "source": "Google Cloud Managed Service for Apache Spark release notes",
+   "mid": "s07",
+   "sec": "7.8"
+  },
+  {
+   "title": "Apache Flink 2.2.2: fixes for restores after a claimed savepoint and for outer joins that lost rows",
+   "summary": "Apache Flink 2.2.2 came out on 9 December 2026 with 85 fixes, and the project recommends that all users upgrade. Three matter for correctness: checkpoints taken after a claim-mode restore from a native savepoint could later be impossible to restore; an outer join could drop the null-padded row when an input record was updated without its update-before message; and when all inputs of a multi-input task are idle the maximum watermark is now emitted whatever order they went idle in, with inputs that wake up emitting watermarks promptly instead of stalling.",
+   "why": "Each fix is a question from the Flink lens made real. A checkpoint you cannot restore is found only on the day you need it, so restores have to be rehearsed. Upsert streams without update-before are common with CDC sources, and a silently missing outer-join row is the worst kind of bug. Idle inputs holding back the watermark is the classic reason a window never closes.",
+   "try": "In the module 5 streaming lab, stop sending events on one of two inputs and watch whether the window closes; then say what idleness setting or watermark rule would let it close, and what late data you would then accept.",
+   "url": "https://flink.apache.org/2026/12/09/apache-flink-2.2.2-release-announcement/",
+   "source": "Apache Flink blog",
+   "mid": "s05",
+   "sec": "5.10"
+  },
+  {
+   "title": "Snowflake: declare a function's inverse so filters on its output can prune (GA)",
+   "summary": "On 10 December 2026 Snowflake made inverse functions generally available. ALTER FUNCTION can link an inverse to a UDF or an external function, for example a tokenize function as the inverse of a detokenize one. With the RELY option the optimizer may rewrite a filter such as detokenize(column) equals a literal into a filter on the stored column, applying the inverse to the literal instead. Snowflake can then prune micro-partitions and call the original function, which may be an external service, far less often.",
+   "why": "A function wrapped around a column normally defeats pruning: every row must be computed before it can be compared. This is the general form of last week's tokenization item, for any pair of functions you own. The trade-off sits in RELY: as the note reads, Snowflake trusts the inverse you declare, so a wrong one gives wrong results, not an error.",
+   "try": "In the module 8 lab, filter a table on a function of a column and note the files scanned; then rewrite the filter by hand so the function is applied to the literal instead and compare. That rewrite is what the optimizer now does for you.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga",
+   "source": "Snowflake release notes",
+   "mid": "s08",
+   "sec": "8.4"
+  },
+  {
+   "title": "Snowflake join policies: a shared table that can only be read through a join (GA)",
+   "summary": "On 9 December 2026 Snowflake made join policies generally available on Enterprise Edition and higher. A join policy is a schema-level object attached to a table or view: it can require that a query joins the table to another one, and can restrict which columns may be used as join keys. The stated use is a data provider stopping consumers from selecting records from a shared table on its own.",
+   "why": "It fills a gap between row access and aggregation policies: the consumer may enrich their own records with yours but cannot simply read your list. That is the control behind clean-room style sharing, and a precise answer to an interviewer who asks how you would share customer data with a partner without handing over the table.",
+   "try": "In the Org 3 lab, write the access policy for one shared dataset and add a rule in words: which join keys are allowed, and what a consumer who selects without a join should see.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-09-join-policies-ga",
+   "source": "Snowflake release notes",
+   "mid": "o03",
+   "sec": "O3.3"
+  },
+  {
+   "title": "Snowflake Tools for Cortex AI Gateway: which MCP servers and tools each role may call (GA)",
+   "summary": "On 8 December 2026 Snowflake made Tools for Cortex AI Gateway generally available (its use from Snowsight's coding assistant and from Cortex Agents is still in preview). Administrators govern which MCP servers and tools each role or user can reach, with policies written against tool annotations such as read-only or destructive. Administration goes through a dedicated database role, not ACCOUNTADMIN. Granular access control needs the paid Advanced Governance add-on, and it is not available in government regions and a few others.",
+   "why": "Agents reach data through tools, so tool access is now part of data governance. Policies keyed on an annotation depend on the server describing its tools honestly, which is a fair question to raise in a design round. It is the same pattern as an LLM gateway: one place that decides who may call what, and logs it.",
+   "try": "For the MCP server in Lab 9, mark each tool read-only or destructive, then write a two-line policy: which role may call the destructive ones, and what gets logged.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-08-cortex-ai-gateway-tools-ga",
+   "source": "Snowflake release notes",
+   "mid": "a03",
+   "sec": "A3.4"
+  }
+ ]
 }
