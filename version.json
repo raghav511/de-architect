@@ -1,7 +1,7 @@
 {
-  "version": "1.50.21",
-  "date": "2026-12-13",
+  "version": "1.50.22",
+  "date": "2026-12-14",
   "notes": [
-    "Weekly refresh: six new What is new items on agents (async tools, tool approval policies, an identity per agent at the MCP server, Google's agent accounts, tracing batch jobs, reasoning state held by the provider), and AI 3's What is new in agents section matches."
+    "Reels: 15 AI 2 reels reviewed. Self-fixing agents now say a locked tests folder cannot stop a hardcoded answer (diff review and hidden tests do), prompt tuning teaches the three-way split, and the cost of a reflection loop is stated exactly."
   ]
 }
