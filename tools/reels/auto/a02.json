@@ -551,9 +551,9 @@
     "check": {
      "q": "What should you do before relying on a model judge's scores to ship changes?",
      "opts": [
-      "Use a bigger model as judge and stop checking",
+      "Switch to a bigger judge model and stop sampling its output",
       "Compare it with human labels on a sample and fix the rubric",
-      "Remove all code graders to keep things simple"
+      "Remove the code graders so one judge scores every case alike"
      ],
      "ans": 1,
      "why": "A judge is only useful if it agrees with human judgement. Calibrating on a hand-labeled sample exposes rubric gaps before they mislead decisions."
@@ -739,8 +739,8 @@
      "q": "Why does an AI model rereading its own answer often fail to improve it?",
      "opts": [
       "It has no new information, so it shares the same blind spots",
-      "It forgets the question",
-      "It cannot read text twice"
+      "It forgets the original question by the time it reads again",
+      "It cannot read the same text twice within a single session"
      ],
      "ans": 0,
      "why": "Without outside evidence, the critic is the same model with the same blind spots. It may just grow more confident or change correct answers."
@@ -872,9 +872,9 @@
     "check": {
      "q": "What makes the revise step in this loop effective?",
      "opts": [
-      "The model is asked to try harder",
+      "The model is told to try harder this time",
       "It receives concrete errors from a verifier",
-      "It runs at a higher temperature"
+      "It runs again at a much higher temperature"
      ],
      "ans": 1,
      "why": "The revision sees real evidence, such as a failing test or a dry-run error, which the generator did not have when drafting."
@@ -1059,9 +1059,9 @@
     "check": {
      "q": "An agent re-reads its own correct answer with no tests or rubric, and changes it. What most likely happened?",
      "opts": [
-      "The critic had new evidence",
-      "The critic, lacking evidence, invented flaws and broke a correct answer",
-      "The loop cap was too high"
+      "The critic found new evidence that the first draft had missed",
+      "With no evidence, the critic invented flaws in a right answer",
+      "The round cap was set too high, so the loop ran out of budget"
      ],
      "ans": 1,
      "why": "A same-model critic with no new signal can manufacture problems when asked to find them, turning right answers wrong."
@@ -1085,7 +1085,7 @@
       }
      },
      {
-      "say": "Each round adds a model call and latency. Three rounds can mean four times the cost and four times the wait. So use it where a cheap, trustworthy check exists: tests, schema validation, a SQL dry run.",
+      "say": "Each round adds a model call and latency. Three revision rounds means four model calls, and each later call rereads the draft and its errors, so cost and wait grow at least fourfold. So use it where a cheap, trustworthy check exists: tests, schema validation, a SQL dry run.",
       "show": {
        "t": "bars",
        "title": "Cost of the loop",
@@ -1198,9 +1198,9 @@
     "check": {
      "q": "Which task is the best fit for a draft, verify, revise loop?",
      "opts": [
-      "Writing a tagline with no clear quality measure",
+      "Writing a product tagline that has no clear measure of quality",
       "Generating a SQL query that can be dry-run against the schema",
-      "Summarizing a meeting where no reference exists"
+      "Summarising a meeting where no reference summary exists at all"
      ],
      "ans": 1,
      "why": "A dry run gives cheap, objective feedback. Without such a signal, the loop adds cost and confidence but not accuracy."
@@ -1382,9 +1382,9 @@
     "check": {
      "q": "Why must the agent be stopped from editing the tests?",
      "opts": [
-      "It would run slower",
+      "It would slow every run down by reading the test files twice",
       "It could make failing code look correct by changing the judge",
-      "Tests are too large to edit"
+      "Test files are too large for an agent to open and change them"
      ],
      "ans": 1,
      "why": "The tests are the honest judge. If the agent can rewrite them, green no longer means the code works."
@@ -1567,9 +1567,9 @@
     "check": {
      "q": "Why does the agent make only one small change per run?",
      "opts": [
-      "Tests can only run once per file",
+      "Because tests can only run once per changed file",
       "So a new result can be traced to that change",
-      "To use fewer files"
+      "To keep the number of files touched very small"
      ],
      "ans": 1,
      "why": "Small steps keep cause and effect clear. A big rewrite hides which part fixed or broke things."
@@ -1701,28 +1701,28 @@
       }
      },
      {
-      "say": "Finally, keep a diff of every change, so a human can review what changed and why.",
+      "say": "Finally, keep a diff of every change for a human to review, and run a few hidden tests the agent never saw. A locked folder cannot stop a hardcoded answer, but a reviewer and unseen cases can.",
       "show": {
        "t": "big",
-       "text": "Keep every diff",
-       "sub": "Review before merge"
+       "text": "Diff review + hidden tests",
+       "sub": "Catch a hardcoded answer"
       }
      }
     ],
     "check": {
      "q": "The agent's tests pass after it hardcoded the expected value in the code. Which guardrail is missing or too weak?",
      "opts": [
-      "A bigger token budget",
-      "A diff review plus a locked tests folder and a full suite run",
-      "A faster laptop"
+      "A larger budget of tokens and loop iterations",
+      "Diff review and hidden tests the agent never saw",
+      "A sandbox with no network and no secrets inside"
      ],
      "ans": 1,
-     "why": "Locked tests stop the agent changing the judge, and diff review catches code that games the test instead of fixing the bug."
+     "why": "A locked tests folder does not stop a hardcoded answer in the source. A reviewer reading the diff, and cases the agent never saw, catch code that games the test instead of fixing the bug."
     },
     "work": [
      "Add a path check to your agent's write tool that rejects edits under tests.",
-     "Run agent code in a container with networking disabled and no environment secrets.",
-     "Save the diff of every iteration to the run log."
+     "Save the diff of every iteration to the run log.",
+     "Keep a few test cases the agent never sees and run them before merging its fix."
     ]
    },
    {
@@ -1858,9 +1858,9 @@
     "check": {
      "q": "Which situation is the worst fit for an autonomous fix loop?",
      "opts": [
-      "A fast unit suite with strong coverage",
+      "A fast unit suite with strong, stable coverage",
       "A payments migration with thin, flaky tests",
-      "A small bug with a clear error message"
+      "A small bug with a clear, exact error message"
      ],
      "ans": 1,
      "why": "Weak, flaky tests let the agent reach green without being correct, and a payments change has a high cost of error."
@@ -2034,9 +2034,9 @@
     "check": {
      "q": "A prompt scores much higher on its practice questions after tuning, but the same on hidden questions. What happened?",
      "opts": [
-      "It truly improved",
+      "It truly improved on every kind of task",
       "It memorised the practice questions",
-      "The hidden set is too easy"
+      "The hidden questions are far too easy"
      ],
      "ans": 1,
      "why": "Gains that show up only on seen questions mean the prompt fit those cases. Real improvement must appear on questions it never saw."
@@ -2293,20 +2293,24 @@
       }
      },
      {
-      "say": "Check the gap. Train ninety-five and held-out seventy-one means overfit. Also rerun a few times, because model outputs vary.",
+      "say": "Check the gap. Train ninety-five and held-out seventy-one means overfit. Better still, split three ways: train to propose, a validation slice to choose, and a test slice you open once. And rerun a few times, because model outputs vary.",
       "show": {
-       "t": "big",
-       "text": "Big train-to-held-out gap = overfit",
-       "sub": "Rerun to confirm gains"
+       "t": "points",
+       "title": "Three slices",
+       "items": [
+        "Train: propose changes",
+        "Validation: choose the prompt",
+        "Test: open once, report"
+       ]
       }
      }
     ],
     "check": {
      "q": "Which result is the strongest evidence a tuned prompt really improved?",
      "opts": [
-      "Train rose from 70 to 95 percent",
+      "Train rose from 70 to 95 percent in a single tuning run",
       "Held-out rose from 70 to 78 percent across several reruns",
-      "The proposer wrote a longer prompt"
+      "The proposer wrote a much longer prompt with more examples"
      ],
      "ans": 1,
      "why": "Only held-out gains that repeat across runs show the prompt generalises. Train gains alone can be memorisation."
@@ -2418,9 +2422,9 @@
     "check": {
      "q": "Your metric is a loose proxy for quality and cannot be checked automatically. What is the best move?",
      "opts": [
-      "Run more tuning rounds anyway",
+      "Run more tuning rounds and hope it evens out",
       "Fix or replace the metric before optimising",
-      "Tune on the held-out set"
+      "Tune directly on the held-out set instead"
      ],
      "ans": 1,
      "why": "A search maximises whatever it is scored on. A weak metric makes it climb the wrong hill, so fix the metric first."
@@ -2530,8 +2534,8 @@
      "q": "Why does an agent need memory files?",
      "opts": [
       "The model forgets everything between runs",
-      "Files make the model run faster",
-      "The model cannot read text"
+      "Files make the model answer much faster",
+      "The model cannot read text without files"
      ],
      "ans": 0,
      "why": "The model keeps nothing between runs, so anything it should remember must be written down and read back at the start."
