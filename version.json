@@ -1,7 +1,7 @@
 {
-  "version": "1.50.22",
+  "version": "1.50.23",
   "date": "2026-12-14",
   "notes": [
-    "Reels: 15 AI 2 reels reviewed. Self-fixing agents now say a locked tests folder cannot stop a hardcoded answer (diff review and hidden tests do), prompt tuning teaches the three-way split, and the cost of a reflection loop is stated exactly."
+    "What is new: 6 items on Databricks cross-region sharing, a Google managed Spark connector change that was rolled back, Flink 2.2.2 fixes, and Snowflake inverse functions, join policies and tool access for agents."
   ]
 }
