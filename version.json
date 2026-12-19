@@ -1,7 +1,7 @@
 {
-  "version": "1.50.23",
-  "date": "2026-12-14",
+  "version": "1.50.24",
+  "date": "2026-12-19",
   "notes": [
-    "What is new: 6 items on Databricks cross-region sharing, a Google managed Spark connector change that was rolled back, Flink 2.2.2 fixes, and Snowflake inverse functions, join policies and tool access for agents."
+    "What is new: 6 items on Databricks (a real-time read warehouse, search optimization, CDC repair, views for other engines), Iceberg materialized views on AWS and Snowflake's data quality dashboard."
   ]
 }

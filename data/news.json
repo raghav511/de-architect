@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-19",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Databricks OpenSharing Global Distribution: a replica of the share in each recipient's region (Beta)",
-   "summary": "On 14 December 2026 Databricks put OpenSharing Global Distribution into Beta. When a Databricks recipient sits in another region or cloud, Databricks keeps one replica per destination region and refreshes it incrementally on a schedule from 1 hour to 1 day (default 1 hour); recipients in the provider's region still read the source. Only managed and external Delta tables shared with full history are replicated; tables shared without history or with a partition spec, shallow clones, materialized views, streaming tables, Iceberg tables, volumes and models are still read from the source. It must be chosen when the share is created, cannot be turned off later, cannot be set in SQL, and only recipients on serverless compute read the replicas.",
-   "why": "Cross-region sharing used to mean either paying egress on every read or building your own replication job. This moves the choice into the share, and brings the trade-off an architect must say out loud: a recipient can be up to one refresh behind the source, the copy lives in another region (a data residency question), and transfer out of the provider's storage is still billed. It also cannot be undone, so it is a design decision, not a toggle.",
-   "try": "In the simulator's region challenge, add a second-region reader to a shared table and compare reading the source across regions with reading a replica that refreshes hourly: note the lag a consumer can see and who pays for the transfer.",
-   "url": "https://docs.databricks.com/aws/en/opensharing/global-distribution",
+   "title": "Databricks Lakehouse Real-Time: a read-only warehouse for sub-second queries on lakehouse tables (Public Preview)",
+   "summary": "On 16 December 2026 Databricks put Lakehouse Real-Time into Public Preview: a serverless SQL warehouse type for sub-second, high-concurrency SELECT queries on Unity Catalog managed Delta and Iceberg tables, read in place with no copy to a serving database. It only reads: no INSERT, MERGE, DDL, OPTIMIZE or VACUUM, and no external tables, Hive metastore tables, Delta Sharing or jobs. Guardrails stop heavy queries: 1 minute statement timeout by default (2 at most), 300 GB of shuffle per stage, and 10,000 files listed after pruning by default (up to 50,000). Results may lag the latest commit by a few seconds because table metadata is cached. Access is through the Statement Execution API only, and an existing warehouse cannot be converted. On 17 December Unity Catalog began capturing table-level (not column-level) lineage for its reads.",
+   "why": "Serving at sub-second latency used to mean copying gold tables into a serving store and keeping the copy fresh. This is the other choice, and the interview answer is in its limits: it only helps when pruning leaves few files, it is read-only, a reader can be a few seconds behind, and the query size you pick is also the minimum you pay while it is up. Know when you would still pick a key-value or OLAP store.",
+   "try": "In the simulator's serving challenge, put a warehouse directly behind the API instead of a serving store and raise the read rate: note where p99 breaks, then say which of the stated guardrails (files after pruning, shuffle size, timeout) your gold table would hit first.",
+   "url": "https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time",
+   "source": "Databricks docs and release notes",
+   "mid": "s10",
+   "sec": "10.4"
+  },
+  {
+   "title": "Databricks search optimization on managed tables: substring and word lookups that skip files",
+   "summary": "The Databricks release notes of 17 December 2026 list search optimization as generally available. You turn it on per column with ALTER TABLE ... ALTER COLUMN ... ENABLE SEARCH OPTIMIZATION in SUBSTRING mode (the default; literals of 5 or more characters in contains, LIKE, ILIKE, startswith, endswith) or WORD mode (words of 3 or more characters). It needs Databricks Runtime 19 or above, a managed Delta or Iceberg table with row tracking and predictive optimization on, partitioned or liquid clustered; a table not clustered or partitioned by a date or timestamp must be 1 TB or less. Predictive optimization builds and maintains the index on serverless compute billed to you, and maintenance stops silently if predictive optimization is turned off. It does not work on tables with row filters or column masks, is not copied by clones, and does not speed up time travel, change data feed, streaming reads or shared tables. The older CREATE SEARCH INDEX syntax is deprecated.",
+   "why": "Min/max statistics cannot prune a LIKE '%abc%' filter, which is why log and ticket searches scan whole tables. This is Databricks' answer to Snowflake's search optimization service, with the same trade: you pay to build and maintain an index so point lookups skip files. The limit to remember is governance: a table with a row filter or column mask cannot use it, so the tables that most need access control are the ones left out.",
+   "try": "In 8.8's lens, find the row on pruning and write two lines: one query shape where clustering is enough, and one (a substring search in a text column) where only a search index helps. Then say who pays for the index and what happens when a column mask is added.",
+   "url": "https://docs.databricks.com/aws/en/optimizations/search-optimization",
    "source": "Databricks docs and release notes",
    "mid": "s08",
-   "sec": "8.3"
+   "sec": "8.8"
   },
   {
-   "title": "Google's managed Spark upgraded its BigQuery connector with breaking changes, then rolled it back a week later",
-   "summary": "Runtime 2.3.45 of Google Cloud's Managed Service for Apache Spark (3 December 2026) moved the Spark BigQuery connector from 0.42.3 to 0.46.2 and listed breaking changes: repeated key and value records read as an array of structs instead of a map, full query pushdown removed, reading a view now materializes a temporary table and needs table-create permission, and a dynamic partition overwrite on an unpartitioned table truncates it and can replace its schema. Runtime 2.3.46 on 10 December went back to connector 0.42.5, undoing those behaviour changes. The same day runtimes 1.2.93 and 2.2.93 changed the default OpenLineage transport from datacatalog to gcplineage and removed the datacatalog and kinesis transports.",
-   "why": "A managed runtime changed how a job reads and writes without anyone editing the job, and one of the changes could truncate a table. This is the case for pinning runtime versions, reading release notes before a default moves, and a contract test on the schema a connector returns. It is also a ready interview story: what broke, how you would have caught it before production, and why the vendor rolled back.",
-   "try": "In the module 7 lab, write down the schema your job expects from its source and add a check that fails when a map column arrives as an array of structs. Then answer: which of your jobs take the latest runtime automatically?",
-   "url": "https://docs.cloud.google.com/managed-spark/docs/release-notes",
-   "source": "Google Cloud Managed Service for Apache Spark release notes",
-   "mid": "s07",
-   "sec": "7.8"
+   "title": "Databricks Lakeflow Connect: repair a CDC target after the source truncated its log, without a full refresh (Beta)",
+   "summary": "On 15 December 2026 Databricks added repair for SQL Server CDC pipelines in Lakeflow Connect, in Beta (your account contact must enable it). It covers the case where the source removed change log entries before the pipeline read them, or the target drifted. Two actions: REPOSITION_CURSOR moves the CDC cursor to the latest available position and resumes, so the changes in between are not applied; RECONCILE_COMPLETE_SNAPSHOT_AND_REPOSITION_CURSOR also takes a full snapshot at that position and merges it into the target, which is not reset. Repair runs as a pipeline update through the REST API, on triggered pipelines only. The reconcile action cannot repair SCD type 2 tables or tables whose source sends partial row updates.",
+   "why": "This is the 3 a.m. question from the CDC lens with a vendor's answer: the reader fell behind, the log is gone, what now? The two actions are the two honest choices: accept a gap and move on, or re-snapshot and merge so current state is right again. Note what neither can do: a history table (SCD type 2) cannot be rebuilt from a snapshot, because the changes in the gap no longer exist anywhere.",
+   "try": "In the module 6 lab, drop a run of change events before applying them, then repair the target two ways: skip ahead, and merge a fresh snapshot by key. Reconcile each against the source and say which rows are still wrong in a history table.",
+   "url": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/repair",
+   "source": "Databricks docs and release notes",
+   "mid": "s06",
+   "sec": "6.9"
   },
   {
-   "title": "Apache Flink 2.2.2: fixes for restores after a claimed savepoint and for outer joins that lost rows",
-   "summary": "Apache Flink 2.2.2 came out on 9 December 2026 with 85 fixes, and the project recommends that all users upgrade. Three matter for correctness: checkpoints taken after a claim-mode restore from a native savepoint could later be impossible to restore; an outer join could drop the null-padded row when an input record was updated without its update-before message; and when all inputs of a multi-input task are idle the maximum watermark is now emitted whatever order they went idle in, with inputs that wake up emitting watermarks promptly instead of stalling.",
-   "why": "Each fix is a question from the Flink lens made real. A checkpoint you cannot restore is found only on the day you need it, so restores have to be rehearsed. Upsert streams without update-before are common with CDC sources, and a silently missing outer-join row is the worst kind of bug. Idle inputs holding back the watermark is the classic reason a window never closes.",
-   "try": "In the module 5 streaming lab, stop sending events on one of two inputs and watch whether the window closes; then say what idleness setting or watermark rule would let it close, and what late data you would then accept.",
-   "url": "https://flink.apache.org/2026/12/09/apache-flink-2.2.2-release-announcement/",
-   "source": "Apache Flink blog",
-   "mid": "s05",
-   "sec": "5.10"
+   "title": "AWS Glue and EMR: Iceberg materialized views now refresh incrementally through filters and inner joins",
+   "summary": "On 17 December 2026 AWS announced that Apache Iceberg materialized views in AWS Glue 6.1 and Amazon EMR 8.2 can be chained into a whole pipeline in SQL (raw, cleaned, served), each stored as an Iceberg table in the Glue Data Catalog. Incremental refresh now covers projections, filters and inner joins, not only aggregations, so each stage merges only changed rows. Views can be built on tables governed by Lake Formation: the view holds only the rows and columns its creator may read, and can carry its own access policies. CREATE OR REPLACE MATERIALIZED VIEW changes a definition in place without interrupting readers. AWS reports more than 9 times faster queries than the base tables in its own test suite. The announcement does not say what happens with outer joins.",
+   "why": "Declarative pipelines (dynamic tables in Snowflake, materialized views and streaming tables in Databricks) now have an open-format equivalent on AWS, so the design question moves from how to write the incremental MERGE to which stages can refresh incrementally at all. The governance detail matters in an interview: a view built by a privileged role holds what that role could read, so the view needs its own policy. Treat the 9x figure as a vendor benchmark.",
+   "try": "In the module 2 lab, build a daily summary over the Iceberg-style table twice: recompute it fully, then update it from only the files added in the newest snapshot. Compare the files read, and name one query shape (an outer join, a distinct count) where the incremental version would be wrong.",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/iceberg-materialized-views-for-data-pipelines/",
+   "source": "AWS What's New",
+   "mid": "s02",
+   "sec": "2.9"
   },
   {
-   "title": "Snowflake: declare a function's inverse so filters on its output can prune (GA)",
-   "summary": "On 10 December 2026 Snowflake made inverse functions generally available. ALTER FUNCTION can link an inverse to a UDF or an external function, for example a tokenize function as the inverse of a detokenize one. With the RELY option the optimizer may rewrite a filter such as detokenize(column) equals a literal into a filter on the stored column, applying the inverse to the literal instead. Snowflake can then prune micro-partitions and call the original function, which may be an external service, far less often.",
-   "why": "A function wrapped around a column normally defeats pruning: every row must be computed before it can be compared. This is the general form of last week's tokenization item, for any pair of functions you own. The trade-off sits in RELY: as the note reads, Snowflake trusts the inverse you declare, so a wrong one gives wrong results, not an error.",
-   "try": "In the module 8 lab, filter a table on a function of a column and note the files scanned; then rewrite the filter by hand so the function is applied to the literal instead and compare. That rewrite is what the optimizer now does for you.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-10-alter-function-inverse-function-ga",
+   "title": "Snowflake data quality dashboard shows dbt and OpenLineage checks, and no-column freshness checks get cheaper (Preview)",
+   "summary": "On 14 December 2026 Snowflake opened its Snowsight data quality dashboard, still in public preview, to all users on Enterprise Edition or higher. A new External quality checks view shows dbt test results and checks sent by other tools through OpenLineage beside Snowflake's own data metric functions. Quick setup adds freshness and volume anomaly detection across a schema; with default grants any role can add system checks to objects it owns, and role-based access decides which monitors and results each user sees. When a billing update reaches the account, the credit multiplier for scheduled FRESHNESS checks set without a column drops from 2.0 to 0.9, the same as ROW_COUNT, including checks inherited from a schema. The note does not say when that billing change arrives.",
+   "why": "Quality results usually live in three places: dbt's run output, the warehouse's own monitors and an observability tool. One screen fed by OpenLineage is the pattern 9.5 argues for: checks run wherever they are cheapest, results land in one place with one owner. The price change is a reminder that checks cost compute, so freshness and volume on every table, and deeper checks only where a contract says so.",
+   "try": "In module 9's build, list every check you run and where its result is visible today. Mark which ones a schema-wide freshness and volume monitor would replace, and which (uniqueness, accepted values, reconciliation) still need a written test.",
+   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-14-data-quality-dashboard-rbac",
    "source": "Snowflake release notes",
+   "mid": "s09",
+   "sec": "9.5"
+  },
+  {
+   "title": "Databricks: other engines can read Unity Catalog views through the Iceberg REST catalog (GA in commercial regions)",
+   "summary": "On 16 December 2026 Databricks made external access to views generally available: an outside engine can read Unity Catalog views over Delta tables through the Unity REST API, and views over Iceberg-compatible tables through the Iceberg REST catalog (commercial regions). The outside engine runs the view's SQL itself and reads the underlying tables, so the reader needs SELECT on the view and on everything it references, plus EXTERNAL USE SCHEMA, and the view's SQL must work in that engine. The docs show Apache Spark 4.0 with Iceberg 1.10.0 or the Unity Catalog connector 0.6.0 and Delta Lake 4.3.0. Views cannot be created or changed from outside, and through the Iceberg path views with fine-grained access policies or user-defined functions are not supported.",
+   "why": "One table, two engines was already possible; shared business logic was not, so each engine kept its own copy of every view. This closes part of that gap and shows its edge: the view runs in the reader's engine with the reader's SQL settings, so results can differ, and a view that enforces row or column policies cannot be shared this way. That is the question to ask of any catalog that claims to serve every engine.",
+   "try": "In 8.5, take one view your gold layer exposes and list what an outside engine would need to run it: the functions it calls, the grants on every table under it, and whether it hides rows or columns. Decide whether to share the view or publish a table.",
+   "url": "https://docs.databricks.com/aws/en/external-access/views",
+   "source": "Databricks docs and release notes",
    "mid": "s08",
-   "sec": "8.4"
-  },
-  {
-   "title": "Snowflake join policies: a shared table that can only be read through a join (GA)",
-   "summary": "On 9 December 2026 Snowflake made join policies generally available on Enterprise Edition and higher. A join policy is a schema-level object attached to a table or view: it can require that a query joins the table to another one, and can restrict which columns may be used as join keys. The stated use is a data provider stopping consumers from selecting records from a shared table on its own.",
-   "why": "It fills a gap between row access and aggregation policies: the consumer may enrich their own records with yours but cannot simply read your list. That is the control behind clean-room style sharing, and a precise answer to an interviewer who asks how you would share customer data with a partner without handing over the table.",
-   "try": "In the Org 3 lab, write the access policy for one shared dataset and add a rule in words: which join keys are allowed, and what a consumer who selects without a join should see.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-09-join-policies-ga",
-   "source": "Snowflake release notes",
-   "mid": "o03",
-   "sec": "O3.3"
-  },
-  {
-   "title": "Snowflake Tools for Cortex AI Gateway: which MCP servers and tools each role may call (GA)",
-   "summary": "On 8 December 2026 Snowflake made Tools for Cortex AI Gateway generally available (its use from Snowsight's coding assistant and from Cortex Agents is still in preview). Administrators govern which MCP servers and tools each role or user can reach, with policies written against tool annotations such as read-only or destructive. Administration goes through a dedicated database role, not ACCOUNTADMIN. Granular access control needs the paid Advanced Governance add-on, and it is not available in government regions and a few others.",
-   "why": "Agents reach data through tools, so tool access is now part of data governance. Policies keyed on an annotation depend on the server describing its tools honestly, which is a fair question to raise in a design round. It is the same pattern as an LLM gateway: one place that decides who may call what, and logs it.",
-   "try": "For the MCP server in Lab 9, mark each tool read-only or destructive, then write a two-line policy: which role may call the destructive ones, and what gets logged.",
-   "url": "https://docs.snowflake.com/en/release-notes/2026/other/2026-12-08-cortex-ai-gateway-tools-ga",
-   "source": "Snowflake release notes",
-   "mid": "a03",
-   "sec": "A3.4"
+   "sec": "8.5"
   }
  ]
 }
