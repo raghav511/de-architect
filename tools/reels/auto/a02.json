@@ -2637,9 +2637,9 @@
     "check": {
      "q": "A long task runs out of context. What lets a fresh run continue?",
      "opts": [
-      "A progress file with goal, done, next and open questions",
-      "A bigger instructions file",
-      "A skill for the task type"
+      "A progress file: goal, done, next, questions",
+      "A much longer instructions file for the repo",
+      "A skill written for that type of long task"
      ],
      "ans": 0,
      "why": "The progress file records where the work stands, so a new context can resume without the old conversation."
@@ -2687,7 +2687,7 @@
       }
      },
      {
-      "say": "Worse, a wrong lesson is trusted. If the agent blamed a flaky test on the wrong cause and wrote it down, every future run repeats that mistake.",
+      "say": "Worse, a wrong lesson is trusted. If the agent blamed a flaky test on the wrong cause and wrote it down, every future run repeats that mistake. A stale line does the same: it was true before the migration, and nothing marks it as old.",
       "show": {
        "t": "scene",
        "title": "A *wrong* lesson spreads",
@@ -2759,9 +2759,9 @@
     "check": {
      "q": "What is the main risk of a lesson the agent wrote without verifying?",
      "opts": [
-      "It uses a little disk space",
+      "It wastes a lot of disk space in the repository",
       "Future runs trust it and repeat the error",
-      "It slows down git"
+      "It makes every later git operation run slower"
      ],
      "ans": 1,
      "why": "Agents treat memory as true. An unverified wrong lesson silently misleads every later run."
@@ -2864,7 +2864,7 @@
       }
      },
      {
-      "say": "Add an owner and a review gate. Lesson changes go through pull request, and unused lessons expire. Unreviewed self-written memory is a quiet way for an agent to drift.",
+      "say": "Add an owner and a review gate. Lesson changes go through pull request, and unused lessons expire. Unreviewed self-written memory is a quiet way for an agent to drift, and a place where text planted by an attacker gets obeyed on every run.",
       "show": {
        "t": "points",
        "title": "Govern the memory",
@@ -2879,9 +2879,9 @@
     "check": {
      "q": "Which design best controls token cost as lessons accumulate?",
      "opts": [
-      "Load every lesson on every run",
-      "Short core instructions, skills on demand, searchable archive",
-      "Delete the instructions file"
+      "Load every lesson in full on each and every run",
+      "Short core, skills on demand, searchable archive",
+      "Delete the instructions file once lessons exist now"
      ],
      "ans": 1,
      "why": "Loading only relevant knowledge keeps per-run cost flat while preserving what the agent has learned."
@@ -3022,9 +3022,9 @@
     "check": {
      "q": "In the intern analogy, what does the permission slip stand for?",
      "opts": [
-      "A spending limit on the agent",
-      "A human approval before irreversible actions",
-      "A read-only key to one room"
+      "A hard spending limit that is set on the agent",
+      "A human approval before irreversible acts",
+      "A read-only key that opens just one single room"
      ],
      "ans": 1,
      "why": "The permission slip is an approval gate: the agent must ask a human before doing something it cannot undo, like a delete or a payment."
@@ -3339,9 +3339,9 @@
     "check": {
      "q": "Which defence best stops a poisoned web page from making an agent send an email?",
      "opts": [
-      "A system prompt saying never obey web pages",
+      "A system prompt saying never to obey any web pages",
       "The agent has no email tool or permission at all",
-      "Asking the agent to summarise the page first"
+      "Asking the agent to summarise the page before acting"
      ],
      "ans": 1,
      "why": "Prompts can be overridden by clever text. A missing permission is enforced in code, so no fetched content can grant it."
@@ -3427,7 +3427,7 @@
       }
      },
      {
-      "say": "Prefer making actions undoable over approving them. Soft deletes, table snapshots, and pull requests instead of direct merges mean a mistake is a revert, not an incident. Budgets then cap the cost of a loop at, say, five dollars a run.",
+      "say": "Prefer making actions undoable over approving them. Soft deletes, table snapshots, and pull requests instead of direct merges mean a mistake is a revert, not an incident. And watch one mix: private data, untrusted text, and a way to send things out. An agent holding all three can be talked into leaking, so remove one.",
       "show": {
        "t": "points",
        "title": "Make mistakes cheap",
@@ -3450,9 +3450,9 @@
     "check": {
      "q": "Approvals are overwhelming reviewers, who now click through blindly. What is the best fix?",
      "opts": [
-      "Require two approvers for every action",
-      "Make most actions reversible and gate only irreversible ones",
-      "Remove approvals and rely on the prompt"
+      "Require two approvers on each and every agent action",
+      "Make actions reversible, gate only irreversible ones",
+      "Remove the approvals and rely on a much stricter prompt"
      ],
      "ans": 1,
      "why": "Fewer, meaningful gates keep reviewers attentive. Reversibility such as snapshots and pull requests lowers the need for approval at all."
@@ -3569,9 +3569,9 @@
     "check": {
      "q": "What is the best way to make a model judge less vague?",
      "opts": [
-      "Ask it whether the answer is good",
-      "Give it a checklist of concrete yes or no criteria",
-      "Tell it to be strict"
+      "Ask it whether the answer is good overall",
+      "Give it a checklist of yes or no criteria",
+      "Tell it firmly to be strict and very careful"
      ],
      "ans": 1,
      "why": "Concrete criteria turn a feeling into checkable questions, so the judge has less room to drift or flatter."
@@ -3647,9 +3647,9 @@
     "check": {
      "q": "Why should the judge give its verdict per criterion before the score?",
      "opts": [
-      "It makes the output shorter",
-      "It stops the judge picking a number first and rationalising it",
-      "It lets you skip calibration"
+      "It makes the judge output shorter and cheaper",
+      "It stops a score picked first, then justified",
+      "It lets you skip calibrating against your labels"
      ],
      "ans": 1,
      "why": "Writing reasons first forces the score to follow from evidence rather than being a gut number justified afterward."
@@ -3672,7 +3672,7 @@
       }
      },
      {
-      "say": "Judges rate text from their own model family higher. So use a different model or prompt than the one being judged. Never show the judge the expected score, or it simply echoes it back. Judges also favour longer answers, so add a criterion that penalises padding.",
+      "say": "Judges rate text from their own model family higher. So use a different model or prompt than the one being judged. Never show the judge the expected score, or it simply echoes it back. Judges also favour longer answers, so add a criterion that penalises padding. And when comparing two answers, they favour a position, so ask in both orders.",
       "show": {
        "t": "points",
        "title": "Known judge biases",
@@ -3685,7 +3685,7 @@
       }
      },
      {
-      "say": "Twenty labels is a small sample. Eighty percent on twenty could really be sixty, so include hard edge cases and recheck whenever the prompt changes. Best of all, if code can run the answer, run it. A passing test is evidence. A confident paragraph is not.",
+      "say": "Twenty labels is a small sample. Eighty percent on twenty could really be sixty. And if most answers pass, a judge that always says pass also scores high, so include real failures and hard edge cases, and recheck whenever the prompt changes. Best of all, if code can run the answer, run it. A passing test is evidence. A confident paragraph is not.",
       "show": {
        "t": "scene",
        "title": "Prefer the *executable* check",
@@ -3768,9 +3768,9 @@
     "check": {
      "q": "A judge is given the expected score in its prompt. What is the likely result?",
      "opts": [
-      "More accurate grading",
-      "It tends to echo the expected score, so agreement is inflated",
-      "No effect"
+      "Grading gets more accurate with the hint",
+      "It echoes that score, inflating agreement",
+      "Nothing changes, since judges ignore hints"
      ],
      "ans": 1,
      "why": "Seeing the answer anchors the judge, so you measure copying instead of real judgement."
@@ -3830,9 +3830,9 @@
     "check": {
      "q": "Scores in a self-improving loop keep rising but users complain. What is the most likely cause?",
      "opts": [
-      "The agent is optimising for the judge, not for correctness",
-      "The judge is too expensive",
-      "The rubric is too short"
+      "The agent is optimising for the judge, not correctness",
+      "The judge model costs too much to run on every output",
+      "The rubric is too short to cover what users care about"
      ],
      "ans": 0,
      "why": "Agents can learn the judge's preferences. A hidden calibration set and code tests expose the gap between score and real quality."
