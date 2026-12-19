@@ -34,6 +34,7 @@ A task that takes hours (migrating 40 dbt models, backfilling a month) does not 
 - **Checkpoints**: commit after each sub-task, so a bad step can be reverted and a crash loses at most one step.
 - **One change per step**, verified before moving on. Agents that try to do everything at once leave half-finished work.
 - **Initialiser + worker**: one agent sets up the environment and plan; workers each take the next open item.
+- **Slow tools do not hold the session**: a backfill or a test suite that runs for an hour should return a job id at once and be checked later (Claude's async tools, December 2026, do this in the API: the tool answers "running" and the result arrives afterwards). Write the pending job id in the progress file, so a fresh session can collect the result instead of starting the job again.
 
 Resumability is the test: kill the agent mid-task, start a new session, and it should continue from the files without redoing work.
 
@@ -61,6 +62,8 @@ The **Model Context Protocol** is an open standard for giving agents tools and d
 - **Prompts**: reusable templates.
 
 Any MCP-capable client (coding assistants, desktop apps, your own harness) can then use them. For data platforms: wrap your warehouse with a **read-only** role, limit rows returned, log every query, and never expose credentials to the model.
+
+Since the July 2026 revision of the specification, MCP over HTTP is **stateless**: there is no opening handshake and no session, each request carries the protocol version and what the client supports, and a broken stream means the client sends the request again. So a remote server can sit behind a load balancer or run as a serverless function, and anything it must remember between calls (a cursor, a job id) lives in your own store, keyed by a value the tool returns. The older HTTP with server-sent events transport, and servers asking the client's model for a completion (sampling), are deprecated. Design each tool as one independent request and response.
 
 ## A3.5 The on-call data agent
 

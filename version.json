@@ -1,7 +1,7 @@
 {
-  "version": "1.50.25",
+  "version": "1.50.26",
   "date": "2026-12-19",
   "notes": [
-    "Reels: 15 AI 2 and AI 3 reels reviewed. Agent memory now warns about stale and planted lines, the grader reels cover judges that favour a position and the all-pass trap, guardrails name the risky mix of private data, untrusted text and a way to send, and the MCP reel notes tool descriptions loaded on demand."
+    "Lessons: AI 3 says how MCP servers work now that requests are stateless and how a long-running agent handles a slow tool; the Snowflake and Databricks lens covers search indexes on both; module 6 adds what to do when a change log is gone before it was read."
   ]
 }
