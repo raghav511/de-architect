@@ -161,6 +161,7 @@ The practical problem is that the source keeps changing while you compare. Avoid
 | Source schema change | Parsing errors, or NULLs in a new column | Schema registry; additive changes only; schema evolution on the table |
 | Very large transaction | One enormous burst of events | Batch size limits; backpressure from sprint 5 |
 | Snapshot of a huge table | Hours of locks or load | Incremental snapshots in chunks while streaming continues |
+| Log removed before it was read | The connector fails; the changes in the gap exist nowhere | Take a fresh snapshot and merge it by key, then resume from the newest position; a history (SCD type 2) table cannot be rebuilt this way, so say what was lost |
 
 One design mistake belongs here too. A service that writes to its database and then publishes a message to Kafka can crash between the two, leaving them inconsistent. This is the **dual-write problem**. The fix is the **transactional outbox**: the service writes the event to an `outbox` table in the same database transaction as the business change, and CDC publishes the outbox rows. Either both happen or neither does.
 
