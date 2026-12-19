@@ -113,9 +113,9 @@
     "check": {
      "q": "What is the best way to describe what MCP gives an AI agent?",
      "opts": [
-      "A faster AI model",
-      "A shared standard plug for connecting to tools and data",
-      "A database that stores agent memory"
+      "A faster and much cheaper AI model for agents",
+      "A shared standard plug for tools and data",
+      "A database that stores the agent's memory"
      ],
      "ans": 1,
      "why": "MCP is a standard interface, like USB-C. It does not make the model faster or store memory. It lets any compatible client use the same tools without custom wiring."
@@ -252,9 +252,9 @@
     "check": {
      "q": "How does the model know which tools exist on an MCP server?",
      "opts": [
-      "The client asks the server for a list of tools with descriptions and inputs",
-      "The tools are hard-coded into the model",
-      "The model guesses names until one works"
+      "The client asks the server to list its tools",
+      "Every tool is hard-coded into the model itself",
+      "The model guesses tool names until one works"
      ],
      "ans": 0,
      "why": "MCP clients discover tools at connection time. The server lists each tool's name, description and input shape, and the model picks from that list."
@@ -490,7 +490,7 @@
       }
      },
      {
-      "say": "But every tool description costs tokens on every request. Fifty tools can eat thousands of tokens and confuse the model's choice. Keep tools few and task-shaped, like list failed runs, not raw database access.",
+      "say": "But every tool description costs tokens on every request. Fifty tools can eat thousands of tokens and confuse the model's choice. Some clients now load a description only when a search finds it, which cuts the cost, not the confusion. Keep tools few and task-shaped, like list failed runs, not raw database access.",
       "show": {
        "t": "bars",
        "title": "Prompt cost grows with tool count",
