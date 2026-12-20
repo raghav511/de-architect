@@ -84,12 +84,12 @@ Evaluation: inject 10 known failures (schema change, OOM, late upstream, bad cre
 
 The field moves weekly, so this section is refreshed by the program's weekly research update. Concepts worth knowing now, with reports to read:
 
-- **Slow tools stop blocking the loop.** Claude's async tools let a harness answer a slow tool call with a "running" result and send the real one later, while the agent keeps working; your harness now tracks open calls and results that never come. (Claude Platform release notes)
-- **Approval belongs next to the tool.** Managed Agents tools carry a permission policy (auto or always_ask); a tool with no policy is allowed, so make ask the default for anything that writes. (Claude Platform release notes)
-- **One identity per agent, also at the MCP server.** Workload authorization grants (beta) give each agent its own OAuth token for protected MCP servers, so the warehouse log names the agent, not a shared bot key. (Claude Platform release notes)
-- **Agents get accounts.** Google's Workspace minis (preview) each get their own account, start with no access and see only what they are given, with audit trails. Grant reviews and removal become routine work. (Google Workspace blog)
-- **Trace the batch too.** Message Batches now emit one OpenTelemetry span per request: plan for the span volume and keep prompt text in traces under the same masking and retention as the warehouse. (Claude Platform release notes)
-- **State moves into the API.** OpenAI's persistent reasoning (beta) keeps a model working toward a goal across long turns. Keep the state you must replay or audit (goal, evidence, decisions) in your own store. (OpenAI API changelog)
+- **Tool calls show up on the trace.** Claude's tracing now emits a span for every MCP initialize, tools/list and tools/call, and OpenTelemetry export is out of beta: put tool latency, errors and tokens for one task on one trace, and keep prompt text in traces under the warehouse's masking and retention. (Claude Platform release notes)
+- **A second opinion, built in.** OpenAI's Agents API outcomes (beta) have a separate evaluator check the agent's work against your criteria and allow a capped revision; it only pays off when the criteria read like tests and the judge is calibrated against people. (OpenAI API changelog)
+- **Tools can return pictures.** Claude can now receive images an MCP tool returns (beta): decide per tool whether images may leave the server, since an image is harder to mask than a column. (Claude Platform release notes)
+- **Slow tools stop blocking the loop.** Async tools let a harness answer a slow call with a "running" result and send the real one later; your harness tracks open calls and results that never come. (Claude Platform release notes)
+- **Spend lands on an owner.** Claude usage and cost can be split by tag such as a cost code (beta, Enterprise): treat the tag as a required field set when work starts, like a warehouse cost centre. (Claude Platform release notes)
+- **Vendor paths can close.** OpenAI shut down self-serve fine-tuning; existing tuned models run until their base model retires. Keep training sets, splits and eval results as a pipeline you own. (OpenAI API changelog)
 
 How to judge any new development: what problem does it remove, what does it cost per successful task, can you evaluate it on your own eval set within a day, and what new risk does it add?
 
