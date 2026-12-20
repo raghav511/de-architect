@@ -904,9 +904,9 @@
     "check": {
      "q": "Who or what should decide that a migrated table is done?",
      "opts": [
-      "The agent's own summary",
-      "Automated checks such as tests and row counts",
-      "The cheapest run",
+      "The agent's own summary of the work",
+      "Code checks: tests and row counts",
+      "Whichever run cost the least money",
       "Whichever table finishes first"
      ],
      "ans": 1,
@@ -931,7 +931,7 @@
       }
      },
      {
-      "say": "Because it can cheat without meaning to. Stuck on a failing test, it may loosen the test. So keep the checks in files the agent cannot edit, and run them from outside.",
+      "say": "Because it can cheat without meaning to. Stuck on a failing test, it may loosen the test, or special-case the code so only that test passes. So keep the checks in files the agent cannot edit, run them from outside, and hold back a few it never sees.",
       "show": {
        "t": "scene",
        "title": "Protect the *checker*",
@@ -1073,10 +1073,10 @@
     "check": {
      "q": "An agent keeps hitting an error whose message includes a new timestamp each time. What goes wrong with a naive three-strikes rule?",
      "opts": [
-      "It stops too early",
-      "Each error looks different, so the counter never reaches three",
-      "It counts the errors twice",
-      "It deletes the progress file"
+      "It stops at once, because every error counts as three",
+      "Each error looks new, so the count never hits three",
+      "It counts each error twice and stops one step early",
+      "It wipes the progress file each time an error repeats"
      ],
      "ans": 1,
      "why": "Raw messages differ, so no single message repeats. Normalize by stripping ids and times, then count the cleaned signature."
@@ -1193,7 +1193,7 @@
       }
      },
      {
-      "say": "Keep production writes behind human approval, and let agents work in a sandbox. Escalation is cheap. A wrong guess in production is not.",
+      "say": "Keep production writes behind human approval, and let agents work in a sandbox. But tired approvers rubber-stamp, so show the evidence right beside the approve button. Escalation is cheap. A wrong guess in production is not.",
       "show": {
        "t": "scene",
        "title": "Sandbox first, *approve* later",
@@ -1275,7 +1275,7 @@
      "opts": [
       "Backfilling a table, with row counts and checksums to compare",
       "Renaming columns, with a test suite covering them",
-      "Deciding what the company's active customer metric should mean",
+      "Deciding what the active customer metric should mean",
       "Fixing a failing unit test in a sandbox"
      ],
      "ans": 2,
@@ -1444,9 +1444,9 @@
     "check": {
      "q": "In the builder story, what lets a stranger take over mid-renovation?",
      "opts": [
-      "The builder's memory of yesterday",
+      "The builder's clear memory of yesterday's work",
       "The clipboard with the plan and diary",
-      "A bigger toolbox"
+      "A bigger toolbox left on site overnight"
      ],
      "ans": 1,
      "why": "The state lives in written files, not in anyone's head, so anyone can pick up from them."
@@ -1665,9 +1665,9 @@
     "check": {
      "q": "Why does a worker change only one model per step?",
      "opts": [
-      "It can be verified, committed and reverted on its own",
-      "dbt only allows one model per run",
-      "It makes the plan file shorter"
+      "It can be checked, committed and reverted alone",
+      "dbt refuses to build more than one model per run",
+      "It keeps the plan file short enough to read fast"
      ],
      "ans": 0,
      "why": "Small verified steps make each checkpoint clean, so a bad step is reverted alone and a crash loses very little."
@@ -1786,7 +1786,7 @@
       }
      },
      {
-      "say": "Also, workers must only mark done after a check passes, and the plan should be edited by status only. Otherwise a tired agent rewrites the plan and quietly drops hard tasks.",
+      "say": "Slow jobs are another trap. An hour-long backfill should return a job id at once. Write that id in the progress file, so a fresh session collects the result instead of starting it again. And let workers change only the status column of the plan, after a check passes, or a struggling agent quietly drops the hard tasks.",
       "show": {
        "t": "points",
        "title": "Guardrails",
@@ -1810,7 +1810,8 @@
     },
     "work": [
      "Review each backfill step and make it idempotent: overwrite a partition or merge on a key, never plain append.",
-     "Add a start-up check that compares the plan with git history and the target tables before the worker picks a task."
+     "Add a start-up check that compares the plan with git history and the target tables before the worker picks a task.",
+     "For any tool that runs longer than a few minutes, return a job id and record it in the progress file."
     ]
    },
    {
@@ -2005,8 +2006,8 @@
      "q": "Which job is the best fit for a long-running agent harness?",
      "opts": [
       "Renaming one column in 40 models with a single regex",
-      "Migrating 40 models whose SQL quirks each differ and need testing",
-      "Running a nightly load that never changes"
+      "Migrating 40 models whose SQL quirks each differ",
+      "Running a nightly load whose steps never change"
      ],
      "ans": 1,
      "why": "Agents pay off when each item needs judgement. Identical mechanical edits and stable loads are cheaper and safer with a script or orchestrator."
@@ -2188,10 +2189,10 @@
     "check": {
      "q": "In the mechanic analogy, what is the agent not allowed to do on its own?",
      "opts": [
-      "Read the log",
-      "Apply the fix without human approval",
-      "Check recent changes",
-      "Test its guess"
+      "Read the last lines of the task log",
+      "Apply the fix without approval",
+      "Check what changed yesterday",
+      "Test a guess before acting"
      ],
      "ans": 1,
      "why": "The agent investigates and proposes, but a human signs off before any change goes live, like the manager in the analogy."
@@ -2409,10 +2410,10 @@
     "check": {
      "q": "Why does the agent run a read-only query before proposing a patch?",
      "opts": [
-      "To speed up the DAG",
-      "To verify its hypothesis with evidence instead of trusting a guess",
-      "To fix the data directly",
-      "To avoid reading the log"
+      "To make the failed DAG run faster next time",
+      "To confirm its guess with evidence first",
+      "To repair the broken data in the warehouse",
+      "To skip reading the task log altogether"
      ],
      "ans": 1,
      "why": "The log and git history suggest a cause; a verifying query confirms it, so the report rests on evidence rather than a plausible story."
@@ -2553,9 +2554,9 @@
      "q": "The log shows only the word Killed. What should the agent do?",
      "opts": [
       "Declare out of memory and propose more memory",
-      "Gather evidence, such as memory limits and run history, before claiming a cause",
-      "Rerun the task repeatedly",
-      "Stay silent"
+      "Check limits and run history before any claim",
+      "Rerun the task until one attempt finally passes",
+      "Stay silent until a person asks what happened"
      ],
      "ans": 1,
      "why": "Killed is a symptom with several possible causes. The agent should verify before claiming, or report the open question."
@@ -2654,7 +2655,7 @@
       }
      },
      {
-      "say": "Safety belongs in the tools, not the prompt. No merge permission, read-only credentials, and a hard cap on tokens and queries per incident.",
+      "say": "Safety belongs in the tools, not the prompt. Logs are untrusted text: a log line can mislead the agent, or even carry instructions. So give it no merge permission, read-only credentials, and a hard cap on tokens and queries per incident.",
       "show": {
        "t": "points",
        "title": "Safety lives in the tools",
@@ -2690,10 +2691,10 @@
     "check": {
      "q": "What is the strongest way to keep the agent from merging bad code?",
      "opts": [
-      "Tell it in the prompt not to merge",
+      "Tell it in the prompt never to merge",
       "Give its tools no merge permission",
-      "Ask it to be careful",
-      "Review its logs weekly"
+      "Ask it to be careful with branches",
+      "Review its merge logs once a week"
      ],
      "ans": 1,
      "why": "Prompts can be ignored or manipulated. A permission boundary in the tool makes the unsafe action impossible."
@@ -2856,10 +2857,10 @@
     "check": {
      "q": "In the caretaker analogy, what does the locked vault stand for?",
      "opts": [
-      "The agent's logs",
-      "Actions the agent may not take without a human",
-      "The cost of each incident",
-      "The eval set"
+      "The log book the agent reads each night",
+      "Actions that need a human sign-off",
+      "The cost in tokens of each incident",
+      "The set of past incidents used in tests"
      ],
      "ans": 1,
      "why": "The vault is the risky action, like changing production data. The agent can investigate and propose, but a human approves."
@@ -3055,10 +3056,10 @@
     "check": {
      "q": "Why replay past incidents to evaluate the agent?",
      "opts": [
-      "It makes the agent faster",
-      "It gives a measurable accuracy number against known answers",
-      "It removes the need for guardrails",
-      "It lowers token cost"
+      "It makes the agent answer alerts faster",
+      "It gives an accuracy number on known answers",
+      "It removes the need for any guardrails at all",
+      "It lowers the token cost of every incident"
      ],
      "ans": 1,
      "why": "Past incidents have known root causes, so you can score the agent's diagnosis and report a defensible percentage."
@@ -3233,10 +3234,10 @@
     "check": {
      "q": "What was the best fix for an agent that trusted the last error line?",
      "opts": [
-      "Use a bigger model",
-      "Add more memory to the job",
-      "Give it a first-error tool and require quoted evidence",
-      "Remove the agent from on-call"
+      "Switch the agent to a bigger, costlier model",
+      "Give the failing job twice as much memory",
+      "A first-error tool plus quoted evidence",
+      "Take the agent off the on-call rota entirely"
      ],
      "ans": 2,
      "why": "The problem was the harness, not the model. Better tools and an evidence rule fix the behavior, and an eval case prevents regression."

@@ -1,7 +1,7 @@
 {
-  "version": "1.50.27",
+  "version": "1.50.28",
   "date": "2026-12-20",
   "notes": [
-    "What is new: tool calls on Claude traces, a built-in evaluator in OpenAI's Agents API, images from MCP tools, Claude cost by tag, OpenAI ending self-serve fine-tuning, and BigQuery vector search and data-agent suggestions. AI 3's What is new in agents list matches."
+    "Reels: 15 AI 3 reels reviewed. The honesty reel now covers code written only to pass one test, approvals show the evidence beside the button, the long-running reel explains slow jobs that hand back a job id, and the on-call reel treats log text as untrusted."
   ]
 }
