@@ -3388,10 +3388,10 @@
     "check": {
      "q": "Which is the strongest reason to use scripts instead of an agent for some incidents?",
      "opts": [
-      "Agents cannot read logs",
+      "Agents cannot read logs or metrics from a failed pipeline run",
       "Scripts are cheaper, faster and predictable for known repeated failures",
-      "Scripts never need maintenance",
-      "Agents cost thousands per incident"
+      "Scripts never need maintenance once the first version is written",
+      "Agents cost thousands of dollars for every incident they look at"
      ],
      "ans": 1,
      "why": "Known repeated patterns suit deterministic automation. Reserve the agent for varied failures where flexibility pays."
@@ -3564,10 +3564,10 @@
       }
      },
      {
-      "say": "One catch: the thread expires after five idle minutes.",
+      "say": "One catch: plan for the thread to expire about five minutes after its last response, and never to last beyond an hour. After that, you resend the full history.",
       "show": {
        "t": "big",
-       "text": "5 idle minutes",
+       "text": "Plan for 5 minutes",
        "sub": "Then the thread is gone"
       }
      }
@@ -3701,7 +3701,7 @@
      }
     ],
     "check": {
-     "q": "What does IP allowlisting on an agent key protect against?",
+     "q": "What does an IP allowlist for your organization's API access protect against?",
      "opts": [
       "A copied key being used from outside your addresses",
       "Prompt injection inside documents the agent reads",
@@ -3731,7 +3731,7 @@
       }
      },
      {
-      "say": "The server thread expired after five idle minutes. The next call finds nothing, and the agent wakes up with amnesia.",
+      "say": "The server thread is only promised for about five minutes after its last response, so it has expired. The next call finds nothing, and the agent wakes up with amnesia.",
       "show": {
        "t": "scene",
        "title": "An *expired* thread",
@@ -3852,7 +3852,7 @@
       }
      },
      {
-      "say": "Snowflake's coding agent reads a failure, traces the likely cause, and proposes a fix for a person to review. It is the on-call agent idea, sold as a product.",
+      "say": "These products read a failure, trace the likely cause, and propose a fix for a person to review. It is the on-call agent idea, sold as a product.",
       "show": {
        "t": "flow",
        "title": "Failure to proposed fix",
@@ -3898,9 +3898,9 @@
      "q": "How should you evaluate a self-healing pipeline agent?",
      "opts": [
       "Inject known failures and score cause, fix and review",
-      "Count how many alerts it closes each week",
-      "Read the vendor's list of supported errors",
-      "Run it unattended and watch for complaints"
+      "Count how many alerts it closes on its own each week",
+      "Read the vendor's list of supported error types first",
+      "Run it unattended and wait for the team's complaints"
      ],
      "ans": 0,
      "why": "Known injected failures give a ground truth, so you can score whether the cause and fix are right. Closed alerts or silence do not show correctness."
@@ -3925,7 +3925,7 @@
       }
      },
      {
-      "say": "Cortex AI Gateway's automatic model tiers, in private preview, pick a model for each request. If the cheap tier handles most traffic, the bill drops fast.",
+      "say": "Some model gateways now pick a model for each request on their own. If the cheap tier handles most traffic, the bill drops fast.",
       "show": {
        "t": "scene",
        "title": "The *router* picks a tier",
@@ -4081,7 +4081,7 @@
       }
      },
      {
-      "say": "Snowflake's async agent API and scheduled automations are generally available. Always-on bots are coming in preview. They act with the user's rights, so they can touch everything that user can.",
+      "say": "Data platforms now ship agents that run in the background and on a schedule. Many act with the rights of the person who set them up, so they can touch everything that person can.",
       "show": {
        "t": "scene",
        "title": "Agent with *your* rights",
@@ -4192,7 +4192,7 @@
     "work": [
      "Create a dedicated low-privilege role for each scheduled agent.",
      "Make approval requests show the exact SQL or change, not a summary.",
-     "Review what each agent could touch before moving from preview to production."
+     "Review what each agent could touch before moving it from a trial to production."
     ],
     "part": "2 of 2"
    }
@@ -4518,7 +4518,7 @@
       }
      },
      {
-      "say": "The orchestrator merges the ten summaries into one report. The catch is cost. Every subagent pays to load its own context, so total tokens, the units you are billed for, can be three to five times higher.",
+      "say": "The orchestrator merges the ten summaries into one report. The catch is cost. Every subagent pays to load its own context, so total tokens, the units you are billed for, can be several times higher, and far more for open-ended research.",
       "show": {
        "t": "bars",
        "title": "Token cost",
@@ -4532,7 +4532,7 @@
         [
          "Multi-agent",
          4,
-         "typically 3 to 5 times"
+         "often several times"
         ]
        ]
       }
@@ -4541,10 +4541,10 @@
     "check": {
      "q": "Why does a multi-agent run usually cost more tokens than one agent?",
      "opts": [
-      "Subagents refuse to share a model",
+      "Subagents refuse to share one model between them",
       "Each subagent loads its own context and instructions",
-      "Parallel runs are billed at a higher rate",
-      "The orchestrator re-reads every file ten times"
+      "Parallel runs are billed at a higher rate per token",
+      "The orchestrator re-reads every file ten times over"
      ],
      "ans": 1,
      "why": "Every fresh context must be loaded and paid for, so the repeated overhead multiplies total tokens, even though time drops."
@@ -4843,10 +4843,10 @@
     "check": {
      "q": "Which design is the best use of mixed model sizes?",
      "opts": [
-      "Large model for every search, small model for decisions",
+      "Large model for every search, small model for the decisions",
       "Small models for search and summaries, large model for decisions",
-      "One large model per file, no orchestrator",
-      "Small models for everything including final decisions"
+      "One large model for each file, with no orchestrator to merge",
+      "Small models for everything, including the final decisions"
      ],
      "ans": 1,
      "why": "High-volume low-risk steps go to cheap models, and the expensive model is kept for the few judgments that matter."

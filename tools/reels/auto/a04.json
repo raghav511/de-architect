@@ -178,9 +178,9 @@
     "check": {
      "q": "An AI assistant reports a wrong revenue figure. In the restaurant picture, what should you check first?",
      "opts": [
-      "Swap in a bigger chef, meaning the model",
+      "Swap in a bigger chef first, meaning a larger and newer model",
       "The ingredients and the recipe book, meaning data and context",
-      "Add more waiters, meaning access paths"
+      "Add more waiters first, meaning more access paths to the data"
      ],
      "ans": 1,
      "why": "Most failures come from bad data or missing definitions in the context layer, not from the model itself."
@@ -308,9 +308,9 @@
     "check": {
      "q": "Why is calling a defined metric safer than letting the model write SQL for revenue?",
      "opts": [
-      "It runs faster on every warehouse",
+      "It runs faster on every warehouse, so answers arrive sooner",
       "The definition is fixed, so the same question gives the same answer",
-      "It avoids needing any pipelines"
+      "It avoids needing pipelines, so there is less to keep running"
      ],
      "ans": 1,
      "why": "A defined metric encodes the business rule once, so the model cannot improvise a different revenue formula."
@@ -425,9 +425,9 @@
     "check": {
      "q": "The model joins orders to payments and revenue doubles. What is the most likely root cause?",
      "opts": [
-      "The model is too small",
+      "The model is too small to work out the right join by itself",
       "Missing join rules and grain information in the context layer",
-      "The warehouse is too slow"
+      "The warehouse is too slow, so the query returned partial rows"
      ],
      "ans": 1,
      "why": "Without declared joins and grain, the model invents a join that fans out rows and double counts."
