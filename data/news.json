@@ -1,66 +1,66 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-23",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
-   "title": "Claude tracing now covers MCP calls, and OpenTelemetry export is out of beta",
-   "summary": "On 15 December 2026 Claude's tracing began emitting an MCP client span for each initialize, tools/list and tools/call request, and a span for POST /v1/chat/completions (destinations set to Full content also receive prompts and responses). On 16 December the telemetry destinations API left beta (no beta header needed), advisor tool calls got their own model-request spans with model and token usage, and Managed Agents compactions now report their model and tokens on the spans of their model requests, so queries that read them from the compaction span must change.",
-   "why": "An agent's slow or failing step is often a tool call, not the model. With MCP calls as spans you can put tool latency, errors and token spend for one task on a single trace and join it to the warehouse query log. The cost is volume and privacy: Full content puts prompts into your trace store, which then needs the same masking and retention as the data itself.",
-   "try": "In projects/ai-foundations, run labs/lab9_client.py against labs/lab9_mcp_server.py and record one span per tools/list and tools/call with harness/trace.py; then print the timeline and say which share of the run's time went to tools versus the model.",
+   "title": "Claude Opus 5.6 and Sonnet 5.6: same prices, different defaults",
+   "summary": "On 21 December 2026 Anthropic released Claude Opus 5.6 (claude-opus-5-6, $4 in and $20 out per million tokens) and Claude Sonnet 5.6 (claude-sonnet-5-6, $2 and $10). On Sonnet 5.6 thinking is always on and the default effort is medium, not high as on Sonnet 5.5. Code written for the 5.5 models can break, for example if it turns thinking off or edits the system prompt, tools or earlier messages of a conversation, and thinking summaries on Opus 5.6 arrive only after reasoning ends. Models after 5.5 can also stop with a new stop reason, schema_enforcement_failed, when structured output or a strict tool call does not match its schema.",
+   "why": "A model upgrade is a pipeline change, not a config change. The price per token is the same, but a different default effort changes latency, output tokens and answers, and a new stop reason is a new failure your LLM step must route to retry or a dead-letter table. This is the case for pinning the model id, keeping a golden set, and gating every model change on it.",
+   "try": "In module A6's lab, run the regression gate exercise (ya065) with the stub model's answers changed on two golden rows and see the gate block the upgrade; then add a branch to your gateway exercise (ya063) that treats a schema failure as a retry, then a fallback.",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "source": "Claude Platform release notes",
-   "mid": "a06",
-   "sec": "A6.9"
-  },
-  {
-   "title": "OpenAI Agents API: set an outcome and a separate evaluator checks the agent's work (beta)",
-   "summary": "On 14 December 2026 OpenAI added outcomes to the Agents API public beta: send agent.session.input.set_outcome with your criteria in outcome.input and a separate evaluator checks the result. With outcome.max_iterations set to 2, an agent whose first verdict is needs_revision gets one revision and a second check.",
-   "why": "This is the evaluator-optimizer pattern moved into the platform. It helps only if the criteria are written like a test (checkable, specific) and the evaluator is calibrated against people; otherwise you pay for extra rounds and a judge that agrees with the agent. Cap the iterations and log every verdict so you can measure how often the revision actually fixed anything.",
-   "try": "In labs/lab6_selffix.py, add a separate grader from labs/lab5_evals.py after the agent finishes and allow one revision when it fails; run all tasks with and without the second round and compare pass rate and tokens per passing task.",
-   "url": "https://developers.openai.com/api/docs/changelog",
-   "source": "OpenAI API changelog",
-   "mid": "a06",
-   "sec": "A6.8"
-  },
-  {
-   "title": "OpenAI shuts down its self-serve fine-tuning API",
-   "summary": "On 15 December 2026 OpenAI shut down the self-serve fine-tuning API: you can no longer create jobs or retrieve job history. Fine-tuned models your project can access are listed by GET /v1/models and stay usable for inference until their base model shuts down.",
-   "why": "A fine-tuned model is tied to a vendor's base model and its lifetime. If your approach depends on fine-tuning, keep the training set, its split and the eval results in your own store as a pipeline you can rerun elsewhere, and prefer prompting, retrieval or distillation onto a model you control when the vendor's path can close.",
-   "try": "Take labs/lab7_optimise.py's train and held-out split as if it were a fine-tuning set: write it out with a hash-based split and a manifest (rows, hash, date), then show you can recreate the held-out score from those files alone.",
-   "url": "https://developers.openai.com/api/docs/changelog",
-   "source": "OpenAI API changelog",
    "mid": "a06",
    "sec": "A6.10"
   },
   {
-   "title": "Claude receives images that MCP tools return (beta)",
-   "summary": "On 18 December 2026 Claude gained, with the mcp-client-2026-11-21 beta header, the ability to receive images an MCP tool returns; the response includes them in the mcp_tool_result block. The same day Anthropic said its API, Console and claude.ai certificates move to P-384 keys and the API will require TLS 1.3 in the future, so clients on TLS 1.2 without P-384 or with pinned certificates need checking.",
-   "why": "A tool can now hand the model a chart, a rendered dashboard or a scanned page instead of text. That widens what an MCP server for your data can return, and also what it can leak: an image is harder to mask and to scan than a column. Decide per tool whether images are allowed, and treat them as untrusted input like any tool text.",
-   "try": "In labs/lab9_mcp_server.py, list every tool and mark which ones could return something other than text; for each, write the rule you would enforce in the server before anything leaves it (row limit, masked columns, no images from restricted tables).",
+   "title": "Claude Resumable Messages (beta): continue a stopped answer where it ended",
+   "summary": "On 22 December 2026 Claude's Messages API added Resumable Messages in beta (header resumption-2026-10-08). A response that stops at max_tokens, at the server timeout or with pause_turn can return a resumption token; the client sends the complete blocks back with the token and Claude continues from where it stopped.",
+   "why": "Long agent turns and long extractions used to be all or nothing: a timeout meant paying for the whole turn again. A resume token makes a model call behave like a checkpointed task. The harness still has to store the finished blocks durably and make the resume idempotent, or a retry after a crash produces the tail twice.",
+   "try": "In projects/ai-foundations, extend labs/lab1_loop.py so each finished step is written to a small state file before the next model call; kill the run mid-task, restart it and check that no tool call runs twice.",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "source": "Claude Platform release notes",
    "mid": "a03",
-   "sec": "A3.4"
+   "sec": "A3.1"
   },
   {
-   "title": "Claude usage and cost broken down by tag (beta)",
-   "summary": "On 16 December 2026 Anthropic added a beta for Usage and Cost Analytics by tag, such as a cost code, across projects, chats and sessions, for eligible Claude Enterprise organizations; on 10 December project tags arrived in the Admin API (beta), so tags can be listed, extended and set on claude.ai projects.",
-   "why": "Showback for AI works the way it does for warehouse credits: spend has to land on an owner before anyone changes behaviour. Tags only help if they are set when work starts and checked, so treat the tag like a required column with a default owner, not something added after the bill arrives.",
-   "try": "Add a cost_code field to every call your harness logs in projects/ai-foundations, run two labs under different codes, and write a short report from the traces that shows tokens and estimated cost per code and per successful task.",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "source": "Claude Platform release notes",
-   "mid": "a06",
-   "sec": "A6.4"
+   "title": "Apache Flink 2.4.0: changelog functions in every mode, bounded-memory recovery, a State Catalog",
+   "summary": "Apache Flink 2.4.0 was announced on 22 December 2026. TO_CHANGELOG and FROM_CHANGELOG now support all changelog modes (2.3 had retract only) and FROM_CHANGELOG can reorder events per key with ORDER BY; process table functions gain broadcast state and a test harness that needs no cluster; checkpointing during recovery can spill recovered in-flight data to local disk (opt-in); a read-only State Catalog exposes checkpoints and savepoints as tables in SQL. CAST(bytes AS STRING) now fails on malformed UTF-8. The announcement lists a known issue: recovery with unaligned checkpoints can silently lose source splits, fixed for 2.4.1, so it advises turning unaligned checkpoints off.",
+   "why": "Three of these are interview material: per-key reordering of a change stream is the LSN-order problem from CDC, querying state with SQL is how you debug a stateful job without stopping it, and a release note that says recovery can lose data is a reminder to read known issues before upgrading a job that promises exactly-once.",
+   "try": "In module 6's lab, feed the change-event exercise the same events out of LSN order and confirm your apply step still ends in the right state; then say which Flink 2.4 feature would do that reordering for you and what it costs in state.",
+   "url": "https://flink.apache.org/2026/12/22/apache-flink-2.4.0-release-announcement/",
+   "source": "Apache Flink blog",
+   "mid": "s05",
+   "sec": "5.10"
   },
   {
-   "title": "BigQuery: one-vector VECTOR_SEARCH syntax and a recommendation hub for data agents (GA)",
-   "summary": "On 16 December 2026 BigQuery made generally available a single query syntax for VECTOR_SEARCH when searching one vector, which Google says improves query performance, and a recommendation hub in the conversational analytics agent editor that suggests changes to a data agent's instructions, knowledge sources, verified queries and glossary terms. The same day ML.METRICS came to conversational analytics in Preview, and on 18 December the generative AI functions gained the gemini-helium model (GA).",
-   "why": "Vector search and the agent's context now live next to the tables they describe. The architect's questions stay the same: who owns the glossary and verified queries that the agent learns from, how a suggested change is reviewed before it reaches users, and whether one-off lookups or batch similarity joins dominate your cost.",
-   "try": "In projects/ai-foundations, write five verified question and SQL pairs for the sample in data/orders.txt, then run your agent on ten new questions with and without them in the prompt and score both runs with labs/lab5_evals.py.",
-   "url": "https://docs.cloud.google.com/bigquery/docs/release-notes",
-   "source": "BigQuery release notes",
-   "mid": "a05",
-   "sec": "A5.3"
+   "title": "Databricks: Oracle change data capture connector is generally available",
+   "summary": "On 22 December 2026 the Oracle integrated CDC connector in Lakeflow Connect became generally available. It reads Oracle changes with LogMiner and applies them to Unity Catalog tables in a single pipeline.",
+   "why": "Managed CDC removes the Debezium, Kafka and MERGE job you would otherwise run, but not the questions: who keeps redo logs long enough for the reader to catch up, what LogMiner costs the source database under load, and how you reconcile the target. Build or buy for CDC is a common staff-level question.",
+   "try": "In module 6's reconciliation exercise, compare source and target counts and checksums by hour after a simulated outage; then list which of those checks a managed connector does for you and which stay yours.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
+   "source": "Databricks release notes",
+   "mid": "s06",
+   "sec": "6.9"
+  },
+  {
+   "title": "Databricks: register an existing Iceberg table in Unity Catalog without copying it (Beta)",
+   "summary": "On 18 December 2026 Databricks added, in Beta, registering an existing Apache Iceberg table as a Unity Catalog managed Iceberg table without copying data, and unregistering a managed Iceberg table so that another catalog can take it over. Admins enable it on the Previews page.",
+   "why": "The table format is open, but each table still has exactly one catalog that owns its commits. Moving that ownership without rewriting files makes a migration to or away from a platform a metadata step, and makes the hard part visible: stopping every writer on the old catalog before the new one takes over.",
+   "try": "In module 2's Iceberg lab, commit to the same table from two writers that each believe they own the current snapshot and watch the optimistic commit reject one; then write the cut-over steps for moving a table between catalogs with no double writer.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
+   "source": "Databricks release notes",
+   "mid": "s08",
+   "sec": "8.5"
+  },
+  {
+   "title": "Databricks: AI Functions asynchronous API is generally available",
+   "summary": "On 22 December 2026 the asynchronous API for Databricks AI Functions became generally available, with support for ai_decide, for starting batch AI work from outside applications and orchestrators. For batch pipelines on Databricks the release note recommends AI Function tasks (Beta) in Lakeflow Jobs for ai_parse_document, ai_extract and ai_classify, which read from and write to Delta tables. Since 17 December ai_parse_document can also return word-level bounding boxes.",
+   "why": "An LLM call over a million rows is a job, not a query: submit, poll, collect, and pay for failures. An async API gives the orchestrator a handle to wait on instead of a held connection, which is the same shape as the Message Batches pattern, and it still needs a key per row so a rerun does not pay or write twice.",
+   "try": "In module 8's AI lab, run the LLM step under its budget twice with the same input and confirm the second run makes no model calls; then sketch the same step as submit, poll and collect.",
+   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
+   "source": "Databricks release notes",
+   "mid": "a04",
+   "sec": "A4.5"
   }
  ]
 }
