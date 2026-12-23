@@ -1,5 +1,5 @@
 {
-  "version": "1.50.30",
+  "version": "1.50.31",
   "date": "2026-12-23",
   "notes": [
     "Reels: 15 AI 3 and AI 4 reels reviewed. The server-side thread reels now give the real expiry rule (plan for five minutes, an hour at most), the multi-agent reel no longer quotes a fixed token multiple, and three reels on vendor agents dropped product release labels that had gone stale; nine quiz checks were evened out so the right answer does not stand out by length."
