@@ -1,8 +1,7 @@
 {
-  "version": "1.50.29",
+  "version": "1.50.30",
   "date": "2026-12-23",
   "notes": [
-    "What is new: 6 items on Claude Opus 5.6 and Sonnet 5.6, resumable messages, Flink 2.4, Databricks Oracle CDC, Iceberg tables in Unity Catalog and async AI functions.",
-    "AI 3 section A3.6 now covers model upgrades as a pipeline change and resuming a stopped answer."
+    "5 new interview questions asked this month at Meta for a senior data engineer: Python, a metrics dashboard, a data model, a pipeline design and SQL."
   ]
 }
