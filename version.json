@@ -1,7 +1,8 @@
 {
-  "version": "1.50.28",
-  "date": "2026-12-20",
+  "version": "1.50.29",
+  "date": "2026-12-23",
   "notes": [
-    "Reels: 15 AI 3 reels reviewed. The honesty reel now covers code written only to pass one test, approvals show the evidence beside the button, the long-running reel explains slow jobs that hand back a job id, and the on-call reel treats log text as untrusted."
+    "What is new: 6 items on Claude Opus 5.6 and Sonnet 5.6, resumable messages, Flink 2.4, Databricks Oracle CDC, Iceberg tables in Unity Catalog and async AI functions.",
+    "AI 3 section A3.6 now covers model upgrades as a pipeline change and resuming a stopped answer."
   ]
 }
