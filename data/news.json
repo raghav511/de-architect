@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-27",
  "note": "Refreshed every week by the program's research task. Each item says what changed, why it matters to a data engineer or architect, and how to test the claim yourself.",
  "items": [
   {
@@ -23,6 +23,16 @@
    "sec": "A3.1"
   },
   {
+   "title": "Claude usage and cost reports: null fields and costs during the month",
+   "summary": "On 22 December 2026 Anthropic said Claude Enterprise cost and usage reports can now have null in model, product and context_window, for data from 1 November 2026 onward, in both the Usage and Cost Analytics API and the Claude Enterprise Analytics API. The reports also show some costs during the month instead of after it closes; these are not new charges, but November and December 2026 totals can be higher than in reports saved earlier, so Anthropic asks you to request both months again and replace your saved rows.",
+   "why": "This is a source-system change landing in a cost pipeline: a NOT NULL column that starts receiving nulls fails the load or silently drops rows, and a vendor restating past months breaks an append-only fact table. Showback for AI spend needs the same habits as any other feed: a schema contract, a null-tolerant dimension key such as 'unknown', and idempotent reloads of a whole month.",
+   "try": "In projects/ai-foundations, load the model rows of a few traces/*.jsonl files (written by harness/trace.py) into a small daily cost table by model; blank the model on some rows and confirm they land under 'unknown' instead of failing or vanishing, then reload the same day twice and check the total does not double.",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "source": "Claude Platform release notes",
+   "mid": "o04",
+   "sec": "O4.5"
+  },
+  {
    "title": "Apache Flink 2.4.0: changelog functions in every mode, bounded-memory recovery, a State Catalog",
    "summary": "Apache Flink 2.4.0 was announced on 22 December 2026. TO_CHANGELOG and FROM_CHANGELOG now support all changelog modes (2.3 had retract only) and FROM_CHANGELOG can reorder events per key with ORDER BY; process table functions gain broadcast state and a test harness that needs no cluster; checkpointing during recovery can spill recovered in-flight data to local disk (opt-in); a read-only State Catalog exposes checkpoints and savepoints as tables in SQL. CAST(bytes AS STRING) now fails on malformed UTF-8. The announcement lists a known issue: recovery with unaligned checkpoints can silently lose source splits, fixed for 2.4.1, so it advises turning unaligned checkpoints off.",
    "why": "Three of these are interview material: per-key reordering of a change stream is the LSN-order problem from CDC, querying state with SQL is how you debug a stateful job without stopping it, and a release note that says recovery can lose data is a reminder to read known issues before upgrading a job that promises exactly-once.",
@@ -33,28 +43,18 @@
    "sec": "5.10"
   },
   {
-   "title": "Databricks: Oracle change data capture connector is generally available",
-   "summary": "On 22 December 2026 the Oracle integrated CDC connector in Lakeflow Connect became generally available. It reads Oracle changes with LogMiner and applies them to Unity Catalog tables in a single pipeline.",
-   "why": "Managed CDC removes the Debezium, Kafka and MERGE job you would otherwise run, but not the questions: who keeps redo logs long enough for the reader to catch up, what LogMiner costs the source database under load, and how you reconcile the target. Build or buy for CDC is a common staff-level question.",
-   "try": "In module 6's reconciliation exercise, compare source and target counts and checksums by hour after a simulated outage; then list which of those checks a managed connector does for you and which stay yours.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
-   "source": "Databricks release notes",
-   "mid": "s06",
-   "sec": "6.9"
-  },
-  {
-   "title": "Databricks: register an existing Iceberg table in Unity Catalog without copying it (Beta)",
-   "summary": "On 18 December 2026 Databricks added, in Beta, registering an existing Apache Iceberg table as a Unity Catalog managed Iceberg table without copying data, and unregistering a managed Iceberg table so that another catalog can take it over. Admins enable it on the Previews page.",
-   "why": "The table format is open, but each table still has exactly one catalog that owns its commits. Moving that ownership without rewriting files makes a migration to or away from a platform a metadata step, and makes the hard part visible: stopping every writer on the old catalog before the new one takes over.",
-   "try": "In module 2's Iceberg lab, commit to the same table from two writers that each believe they own the current snapshot and watch the optimistic commit reject one; then write the cut-over steps for moving a table between catalogs with no double writer.",
-   "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
-   "source": "Databricks release notes",
-   "mid": "s08",
-   "sec": "8.5"
+   "title": "Databricks Zerobus Ingest persistent streams (Beta): exactly-once by stream id and offset",
+   "summary": "On 23 December 2026 Databricks put persistent streams for Zerobus Ingest in Beta. A standard stream is at-least-once and ends with its connection; a persistent stream keeps an id and its progress across connections. Every ingest call gets the next offset, acknowledgements arrive in order, and on reopen the SDK returns the highest durable offset so the client resends only what came after it. The docs warn that the stream id is the only way to resume (save it durably before sending), that the same record sent with a new offset becomes a duplicate row, that a create request must not be retried, and that only gRPC through the Python, Rust, Java and Go SDKs with JSON or compiled Protobuf is supported.",
+   "why": "This is exactly-once done the honest way: the server deduplicates by (stream id, offset), not by content, so the producer must own a durable, monotonic sequence, which is the same contract as Kafka's idempotent producer and a CDC LSN. In an interview, 'exactly-once' should always be followed by 'keyed on what, and who stores the key'.",
+   "try": "In module 5's streaming lab, rerun the exactly-once-after-a-crash exercise but give the replayed records new sequence numbers and watch the duplicates appear; then fix it by persisting the last acknowledged offset before resending.",
+   "url": "https://docs.databricks.com/aws/en/ingestion/zerobus-persistent-streams",
+   "source": "Databricks documentation",
+   "mid": "s05",
+   "sec": "5.3"
   },
   {
    "title": "Databricks: AI Functions asynchronous API is generally available",
-   "summary": "On 22 December 2026 the asynchronous API for Databricks AI Functions became generally available, with support for ai_decide, for starting batch AI work from outside applications and orchestrators. For batch pipelines on Databricks the release note recommends AI Function tasks (Beta) in Lakeflow Jobs for ai_parse_document, ai_extract and ai_classify, which read from and write to Delta tables. Since 17 December ai_parse_document can also return word-level bounding boxes.",
+   "summary": "On 22 December 2026 the asynchronous API for Databricks AI Functions became generally available, with support for ai_decide, for starting batch AI work from outside applications and orchestrators. For batch pipelines on Databricks the release note recommends AI Function tasks (Beta) in Lakeflow Jobs for ai_parse_document, ai_extract and ai_classify, which read from and write to Delta tables. Since 17 December ai_parse_document can also return word-level bounding boxes. A planned change: from 31 January 2027 the asynchronous API no longer accepts text and path row keys, and inputs must use content.",
    "why": "An LLM call over a million rows is a job, not a query: submit, poll, collect, and pay for failures. An async API gives the orchestrator a handle to wait on instead of a held connection, which is the same shape as the Message Batches pattern, and it still needs a key per row so a rerun does not pay or write twice.",
    "try": "In module 8's AI lab, run the LLM step under its budget twice with the same input and confirm the second run makes no model calls; then sketch the same step as submit, poll and collect.",
    "url": "https://docs.databricks.com/aws/en/release-notes/product/2026/december",
